@@ -241,7 +241,7 @@ function drawMini(){if(!G.map)return;if(miniZone!==G.zone.id){miniZone=G.zone.id
 
 /* ---------- input ---------- */
 const stage=$('#stage');
-function resize(){const s=Math.min(innerWidth/VW,innerHeight/VH);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';cv.style.left=(innerWidth-VW*s)/2+'px';cv.style.top=(innerHeight-VH*s)/2+'px'}
+function resize(){const s=innerHeight/540;VW=Math.max(480,Math.ceil(innerWidth/s));VH=540;cv.width=VW;cv.height=VH;cx.imageSmoothingEnabled=false;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';cv.style.left='0px';cv.style.top='0px'}
 addEventListener('resize',resize);
 function mouseWorld(e){const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*VW,sy=(e.clientY-r.top)/r.height*VH;const [wx,wy]=unproj(sx,sy+20);G.mouse={sx,sy,wx,wy}}
 cv.addEventListener('mousemove',mouseWorld);

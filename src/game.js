@@ -1,6 +1,6 @@
 'use strict';
 /* ===================== GAME STATE ===================== */
-const VW=960,VH=540;
+let VW=960,VH=540;
 const G={zone:null,map:null,tiles:null,mons:[],bots:[],npcs:[],loots:[],proj:[],vfx:[],pops:[],areas:[],sched:[],respawn:[],t:0,rate:5,
   god:false,infSp:false,noCd:false,speedX:1,dropX:1,refine100:false,auto:false,target:null,cam:{x:0,y:0},mouse:{sx:0,sy:0,wx:0,wy:0},keys:{},
   queued:null,shake:0,path:null,pathI:0,sheets:{},msheets:{},started:false,autoCfg:{hp:50,sp:25,loot:0},dead:0,msgs:[]};

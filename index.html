@@ -593,7 +593,7 @@ function itemIcon(it){const key=it.k==='eq'?'eq'+it.slot+(it.cls||'')+it.rar:it.
 
 'use strict';
 /* ===================== GAME STATE ===================== */
-const VW=960,VH=540;
+let VW=960,VH=540;
 const G={zone:null,map:null,tiles:null,mons:[],bots:[],npcs:[],loots:[],proj:[],vfx:[],pops:[],areas:[],sched:[],respawn:[],t:0,rate:5,
   god:false,infSp:false,noCd:false,speedX:1,dropX:1,refine100:false,auto:false,target:null,cam:{x:0,y:0},mouse:{sx:0,sy:0,wx:0,wy:0},keys:{},
   queued:null,shake:0,path:null,pathI:0,sheets:{},msheets:{},started:false,autoCfg:{hp:50,sp:25,loot:0},dead:0,msgs:[]};
@@ -1277,7 +1277,7 @@ function drawMini(){if(!G.map)return;if(miniZone!==G.zone.id){miniZone=G.zone.id
 
 /* ---------- input ---------- */
 const stage=$('#stage');
-function resize(){const s=Math.min(innerWidth/VW,innerHeight/VH);cv.style.width=VW*s+'px';cv.style.height=VH*s+'px';cv.style.left=(innerWidth-VW*s)/2+'px';cv.style.top=(innerHeight-VH*s)/2+'px'}
+function resize(){const s=innerHeight/540;VW=Math.max(480,Math.ceil(innerWidth/s));VH=540;cv.width=VW;cv.height=VH;cx.imageSmoothingEnabled=false;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';cv.style.left='0px';cv.style.top='0px'}
 addEventListener('resize',resize);
 function mouseWorld(e){const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*VW,sy=(e.clientY-r.top)/r.height*VH;const [wx,wy]=unproj(sx,sy+20);G.mouse={sx,sy,wx,wy}}
 cv.addEventListener('mousemove',mouseWorld);

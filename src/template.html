@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><title>Rune of Eldia — Isometric Pixel MMORPG/ARPG</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#07050d;color:#e8e4f4;font:12px/1.35 Tahoma,'Sarabun',system-ui,sans-serif;overflow:hidden;user-select:none}
+#cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;background:#0c0914}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2a1f4a,#0a0714);gap:10px;overflow:auto;padding:10px}
+#title h1{margin:0;font-size:38px;letter-spacing:3px;color:#ffe27a;text-shadow:0 3px 0 #7a4a10,0 0 24px #ff9a2a}
+#title small.sub{color:#a89cc8}
+#cards{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.card{width:190px;padding:10px;background:#1a1430;border:2px solid #443c58;border-radius:8px;text-align:center;cursor:pointer}
+.card.sel{border-color:#ffe27a;box-shadow:0 0 18px #ffb03a66}.card canvas{image-rendering:pixelated;width:128px;height:128px}.card b{display:block;font-size:16px}.card p{margin:4px 0 0;color:#b8aed4;font-size:11px}
+button{background:#2c2446;color:#e8e4f4;border:1px solid #5a4e80;border-radius:4px;padding:3px 8px;cursor:pointer;font:inherit}button:hover:not(:disabled){background:#463a72}button:disabled{opacity:.4;cursor:default}button.on{background:#6a4a10;border-color:#ffe27a}
+#title button.go{font-size:16px;padding:8px 24px;background:#7a4a10;border-color:#ffe27a}
+#title input{padding:6px;background:#120d22;border:1px solid #5a4e80;color:#fff;border-radius:4px;text-align:center}
+#game{display:none}#ui{position:absolute;inset:0;pointer-events:none}#ui>*{pointer-events:auto}
+.win{position:absolute;background:rgba(18,13,32,.96);border:2px solid #5a4e80;border-radius:6px;display:none;max-height:86vh;box-shadow:0 6px 24px #000a}
+.wh{display:flex;justify-content:space-between;align-items:center;background:#2c2446;padding:4px 8px;cursor:move;font-weight:bold;color:#ffe27a}.wb{padding:8px;overflow:auto;max-height:calc(86vh - 30px)}
+.slot{width:40px;height:40px;background:#1b1626;border:2px solid #443c58;position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.slot.sel{outline:2px solid #ffe27a}
+.slot i.q{position:absolute;right:1px;bottom:0;font-size:10px;font-style:normal;color:#fff;text-shadow:0 0 2px #000}.slot i.rf{position:absolute;left:1px;top:0;font-size:10px;font-style:normal;color:#9fe0ff;text-shadow:0 0 2px #000}.sl{color:#6a5e88;font-size:10px}
+.igrid{display:grid;grid-template-columns:repeat(10,40px);gap:2px;margin-top:4px}.eqrow{display:flex;gap:4px}
+table.st{width:100%}table.st td{padding:2px 6px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:6px;color:#cfc8e8}.note{color:#9a90b8;font-size:11px;margin-top:6px}
+.skd{margin-top:6px;padding:6px;background:#1b1626;border:1px solid #443c58}.node{position:absolute;width:54px;height:54px;border:2px solid #5a4e80;background:#1b1626;cursor:pointer;padding:3px}.node.locked{opacity:.45}.node.can{border-color:#7aff9a;box-shadow:0 0 8px #7aff9a88}.node.maxed{border-color:#ffe27a}.node.sel{outline:2px solid #fff}
+.node .lvt{position:absolute;right:0;bottom:-1px;background:#000b;padding:0 3px;font-size:10px;color:#fff}.node .rq{position:absolute;left:0;top:-1px;background:#000b;padding:0 2px;font-size:9px;color:#aaa}.node img{pointer-events:none}
+#tip{position:fixed;display:none;background:#120d22;border:1px solid #ffe27a;padding:6px 8px;max-width:260px;z-index:99;pointer-events:none;font-size:11px;border-radius:4px}
+.mkbar{margin:6px 0;display:flex;gap:3px;flex-wrap:wrap}.mkbar input{background:#120d22;border:1px solid #5a4e80;color:#fff;padding:2px 4px;width:90px}
+.mklist{max-height:380px;overflow:auto}.mkrow{display:flex;gap:6px;align-items:center;padding:2px 4px;border-bottom:1px solid #2c2446}.mkrow:hover{background:#2c2446}
+.wz{display:block;width:100%;margin:3px 0;text-align:left;padding:6px}.wz small{float:right;color:#9a90b8}
+.anvil{display:flex;gap:10px;margin:8px 0;padding:8px;background:#1b1626}.ai{width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#120d22;border:2px solid #7a4a10}
+@keyframes hit{0%{transform:scale(1)}30%{transform:scale(1.35) rotate(-8deg)}60%{transform:scale(.85) rotate(5deg)}100%{transform:scale(1)}}@keyframes okf{0%{filter:brightness(1)}30%{filter:brightness(3) drop-shadow(0 0 12px #ffe27a)}100%{filter:brightness(1)}}
+.ai.hit{animation:hit .45s}.ai.okf{animation:okf .7s}.refmsg{min-height:18px;margin:4px 0;font-weight:bold}button.big{padding:6px 12px;margin:2px}
+#hud{position:absolute;left:8px;top:8px;width:250px;background:#120d22cc;border:2px solid #5a4e80;border-radius:6px;padding:6px}
+.bar{height:14px;background:#000;margin:3px 0;position:relative;border:1px solid #3a3050}.bar>div{height:100%}.bar>span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:13px;text-shadow:0 0 3px #000}
+#hp{background:#c03040}#sp{background:#3060d0}#xp{background:#c8a020}
+#pts span{display:inline-block;background:#7a4a10;border:1px solid #ffe27a;border-radius:3px;padding:0 5px;margin-right:4px;cursor:pointer;animation:bl 1s infinite alternate}@keyframes bl{to{background:#c8761a}}
+#top{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}#mini{border:2px solid #5a4e80;background:#000;width:144px;height:144px;image-rendering:pixelated}
+#menu{display:flex;gap:2px}#menu button{padding:4px 6px}
+#bar{position:absolute;left:360px;bottom:8px;display:flex;gap:3px}
+.bs{width:48px;height:48px;background:#120d22dd;border:2px solid #5a4e80;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}.bs img{width:44px;height:44px;image-rendering:pixelated}.bs.nosp img{filter:grayscale(1) brightness(.6)}
+.bs .kn{position:absolute;left:1px;top:0;font-size:10px;color:#ffe27a;text-shadow:0 0 2px #000;z-index:2}.bs .cdm{position:absolute;left:0;bottom:0;width:100%;background:#000a;height:0;z-index:1}.bs.pot{margin-left:8px}.bs.pot img{width:32px;height:32px}.bs i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:11px;color:#fff;text-shadow:0 0 2px #000;z-index:2}
+#chat{position:absolute;left:8px;bottom:8px;width:340px;background:#120d22bb;border:2px solid #3a3050;border-radius:6px}#chattabs{display:flex}#chattabs button{flex:1;border-radius:0;font-size:11px}#chattabs button.on{background:#463a72}
+#chatlog{height:130px;overflow:auto;padding:4px 6px;font-size:11px;user-select:text}.cn{color:#9fe0ff}#chatin{width:100%;background:#0a0714;border:0;border-top:1px solid #3a3050;color:#fff;padding:4px 6px;outline:none}
+#autob{position:absolute;left:8px;top:150px;font-weight:bold}#buffs{position:absolute;left:8px;top:180px;display:flex;gap:3px;flex-wrap:wrap;max-width:250px;pointer-events:none!important}#buffs span{background:#463a72;padding:1px 4px;border-radius:3px;font-size:10px}
+#flash{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#000c;padding:6px 14px;border:1px solid #ffe27a;border-radius:4px;opacity:0;transition:opacity .3s;pointer-events:none!important}
+#dlg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008;z-index:50}#dlg div{background:#1b1626;border:2px solid #ffe27a;padding:14px;display:flex;flex-direction:column;gap:8px}
+.gm h4{margin:8px 0 3px;color:#ffb84a}.gm button{margin:1px}.gm input,.gm select{background:#120d22;border:1px solid #5a4e80;color:#fff;padding:2px}
+.labc{margin:6px 0}.pv{image-rendering:pixelated;width:192px;height:192px;background:#2a2538;display:block}.labrow button{margin:2px}.vfxc{display:inline-block;text-align:center;margin:3px;width:76px}.vfxc canvas{width:72px;height:72px;image-rendering:pixelated;display:block}.vfxc small{font-size:9px}
+label{display:block;margin:6px 0}
+</style></head><body>
+<div id="title"><h1>RUNE OF ELDIA</h1><small class="sub">Isometric Pixel MMORPG × ARPG · Lv.350 · ออโต้ฟาร์ม · ตีบวก · ตลาดกลาง</small>
+<div id="cards"></div>
+<div><input id="pname" placeholder="ชื่อตัวละคร" maxlength="14" value="Hero"> <button id="start" class="go">▶ เริ่มเกมใหม่</button> <button id="cont" class="go" style="display:none"></button></div>
+<small class="sub">โหมดทดสอบ (จำลองเซิร์ฟเวอร์): ผู้เล่นอื่น/ตลาดเป็นบอทในเบราว์เซอร์ · พิมพ์ /gmsf ในแชทเพื่อเปิดเมนู GM</small></div>
+<div id="game"><canvas id="cv" width="960" height="540"></canvas>
+<div id="ui"><div id="hud"><div id="who" style="font-weight:bold">-</div><div class="bar"><div id="hp"></div><span id="hptx"></span></div><div class="bar"><div id="sp"></div><span id="sptx"></span></div><div class="bar"><div id="xp"></div><span id="xptx"></span></div><div id="zn" style="color:#9fe0ff"></div><div>💰 <span id="zy"></span></div><div id="pts"></div></div>
+<button id="autob" data-a="autoBtn">AUTO OFF (F)</button><div id="buffs"></div>
+<div id="top"><canvas id="mini" width="144" height="144"></canvas><div id="menu"></div></div>
+<div id="bar"></div>
+<div id="chat"><div id="chattabs"><button class="on" data-a="tab:all">ทั้งหมด</button><button data-a="tab:world">โลก</button><button data-a="tab:trade">ตลาด</button><button data-a="tab:sys">ระบบ</button></div><div id="chatlog"></div><input id="chatin" placeholder="Enter เพื่อแชท · /t ข้อความ = แชทตลาด · /gmsf" maxlength="120"></div>
+<div id="flash"></div><div id="dlg"><div><b></b><input type="number" min="1"><span><button data-d="ok">ลงขาย</button> <button data-d="no">ยกเลิก</button></span></div></div></div></div>
+<div id="tip"></div>
+<script>
+/*JS*/
+</script></body></html>

@@ -107,7 +107,7 @@ function navStep(e,tx,ty,dt,spd,stop){ // returns true if arrived within stop
   else e.path=null;
   const dx=gx-e.x,dy=gy-e.y,dd=Math.hypot(dx,dy)||1;const st=Math.min(spd*dt,dd);setDir(e,dx,dy);e.moving=true;
   if(!slideMove(e,dx/dd*st,dy/dd*st)){e.stuck=(e.stuck||0)+dt}else e.stuck=0;return false}
-function setDir(e,dx,dy){const sx=dx-dy,sy=dx+dy;e.dir=sx>=0?(sy>=0?0:3):(sy>=0?1:2);e.face=Math.atan2(dy,dx)}
+function setDir(e,dx,dy){if(Math.abs(dy)>Math.abs(dx)*0.8)e.dir=dy>0?0:3;else e.dir=dx>=0?0:1;e.face=Math.atan2(dy,dx)}
 
 /* ===================== ZONES ===================== */
 function loadZone(id,keepPos){
@@ -237,7 +237,7 @@ function execSkill(sk,lv,pct,o,ax,ay,tgt){
        G.proj.push({x:px,y:py,vx:Math.cos(a)*sk.spd,vy:Math.sin(a)*sk.spd,life:sk.rng/sk.spd+0.1,sk,lv,pct,o:Object.assign({},o,{mag:sk.mag}),hit:new Set(),sh:skillPj(sk),sc:sk.big||1,tg,from:'p'})}break}
   }}
 function pullTo(m,cx,cy,k){if(m.boss)return;const a=Math.atan2(cy-m.y,cx-m.x),d=Math.hypot(cx-m.x,cy-m.y);const s=Math.min(d,(k||1.2));m.kbx=Math.cos(a)*s*6;m.kby=Math.sin(a)*s*6}
-const screenAng=(wx,wy)=>Math.atan2((wx+wy)*16,(wx-wy)*32);
+const screenAng=(wx,wy)=>Math.atan2(wy,wx);
 function basicAttack(m){ // from player towards monster
   const cl=CLASSES[PL.cls];faceTo(E,m.x,m.y);const d=0.62/PL.D.aspd*(cl.delay/0.8)*0.9;
   E.atkDelay=cl.delay/PL.D.aspd;
@@ -380,8 +380,8 @@ function killMonNoReward(m){if(m.dead)return;m.dead=true;m.dt=0;m.hp=0;G.respawn
 
 /* ===================== RENDER ===================== */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d');cx.imageSmoothingEnabled=false;
-const proj=(x,y)=>[(x-G.cam.x-(y-G.cam.y))*32+VW/2,(x-G.cam.x+(y-G.cam.y))*16+VH/2-30];
-function unproj(sx,sy){const u=(sx-VW/2)/32,v=(sy-VH/2+30)/16;return [(u+v)/2+G.cam.x,(v-u)/2+G.cam.y]}
+const proj=(x,y)=>[(x-G.cam.x)*TS+VW/2,(y-G.cam.y)*TS+VH/2];
+function unproj(sx,sy){return [(sx-VW/2)/TS+G.cam.x,(sy-VH/2)/TS+G.cam.y]}
 function frameOf(e,anim,table){let fps,n;const row=table.findIndex(a=>a[0]===anim);n=table[row][1];
   if(anim==='idle')return Math.floor(e.t*5)%n;if(anim==='walk')return Math.floor(e.t*(anim==='walk'?10:6))%n;
   if(anim==='die'){return Math.min(n-1,Math.floor((e.dt||0)*9))}
@@ -396,37 +396,37 @@ function render(){
   let shx=0,shy=0;if(G.shake>0){shx=(Math.random()-0.5)*G.shake*14;shy=(Math.random()-0.5)*G.shake*14}cx.translate(shx|0,shy|0);
   const N=MAPN,g=G.map.g,T=G.tiles;
   // visible tile range
-  const corners=[unproj(-40,-40),unproj(VW+40,-40),unproj(-40,VH+100),unproj(VW+40,VH+100)];
+  const corners=[unproj(-10,-10),unproj(VW+10,VH+10)];
   const x0=Math.max(0,Math.floor(Math.min(...corners.map(c=>c[0]))-2)),x1=Math.min(N-1,Math.ceil(Math.max(...corners.map(c=>c[0]))+2));
   const y0=Math.max(0,Math.floor(Math.min(...corners.map(c=>c[1]))-2)),y1=Math.min(N-1,Math.ceil(Math.max(...corners.map(c=>c[1]))+2));
   const lq=Math.floor(G.t*1.5)%2;const objs=[];
-  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=g[y*N+x];const [sx,sy]=proj(x,y);if(sx<-70||sx>VW+70||sy<-40||sy>VH+50)continue;
-    let img;if(t===2)img=T.l[(lq+x+y)%2];else if(t===1)img=T.p[(x+y)&1];else{const h=(x*7+y*13)%7;img=h<3?T.g[h%T.g.length]:T.g2[h%T.g2.length]}
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const t=g[y*N+x];const [sx,sy]=proj(x,y);if(sx<-TS||sx>VW+TS||sy<-TS||sy>VH+TS)continue;
+    let img;if(t===2)img=T.l[(lq+x+y)%2];else if(t===1)img=T.p[(x+y)&1];else{const h=(((x*73856093)^(y*19349663))>>>0)%7;img=h<3?T.g[h%T.g.length]:T.g2[h%T.g2.length]}
     if(t===3){img=T.g[0]}
-    cx.drawImage(img,Math.round(sx-32),Math.round(sy));
-    if(t===3){objs.push({d:x+y+1,fn:()=>{const o=T.o[(x*3+y*5)%3];const [ox,oy]=proj(x+0.5,y+0.5);cx.drawImage(o,Math.round(ox-32),Math.round(oy-88+16))}})}}
+    cx.drawImage(img,Math.round(sx),Math.round(sy));
+    if(t===3){objs.push({d:y+1,fn:()=>{const o=T.o[(x*3+y*5)%3];const [ox,oy]=proj(x+0.5,y+1);cx.drawImage(o,Math.round(ox-32),Math.round(oy-88+6))}})}}
   // loot
-  for(const l of G.loots){objs.push({d:l.x+l.y,fn:()=>{const [sx,sy]=proj(l.x,l.y);const bob=Math.sin(G.t*4+l.x)*2;
+  for(const l of G.loots){objs.push({d:l.y,fn:()=>{const [sx,sy]=proj(l.x,l.y);const bob=Math.sin(G.t*4+l.x)*2;
     if(l.zeny){cx.fillStyle='#ffd24a';cx.beginPath();cx.ellipse(sx,sy-6+bob,5,4,0,0,7);cx.fill();cx.strokeStyle='#8a5a10';cx.stroke()}
     else{const it=l.item;const col=it.k==='eq'?RAR[it.rar].c:'#fff';if(it.k==='eq'&&it.rar>=2){cx.fillStyle=col;cx.globalAlpha=0.25+0.15*Math.sin(G.t*5);cx.beginPath();cx.ellipse(sx,sy-6,14,7,0,0,7);cx.fill();cx.globalAlpha=1;
         cx.globalAlpha=0.5;cx.fillRect(sx-1,sy-40-bob,2,34);cx.globalAlpha=1}
       cx.drawImage(itemIcon(it),sx-12,sy-22+bob,24,24);if(it.k==='eq'&&it.rar>=1)nameTag(sx,sy-26,itemName(it),col,9)}}})}
   // entities
-  for(const n of G.npcs)objs.push({d:n.x+n.y,fn:()=>{const [sx,sy]=proj(n.x,n.y);drawShadow(sx,sy,14);const ai=0,f=Math.floor(n.t*4)%4;cx.drawImage(n.sheet,f*64,0,64,64,sx-32|0,sy-58|0,64,64);nameTag(sx,sy-64,n.name,'#7aff9a',10)}});
-  for(const b of G.bots)objs.push({d:b.x+b.y,fn:()=>{const [sx,sy]=proj(b.x,b.y);drawShadow(sx,sy,13);const an=b.act?b.act.anim:(b.moving?'walk':'idle');drawChar2(b,G.sheets[b.cls],an,sx,sy);nameTag(sx,sy-64,b.name+' Lv'+b.lv,'#bfe0ff',9);
+  for(const n of G.npcs)objs.push({d:n.y,fn:()=>{const [sx,sy]=proj(n.x,n.y);drawShadow(sx,sy,14);const ai=0,f=Math.floor(n.t*4)%4;cx.drawImage(n.sheet,f*64,0,64,64,sx-32|0,sy-58|0,64,64);nameTag(sx,sy-64,n.name,'#7aff9a',10)}});
+  for(const b of G.bots)objs.push({d:b.y,fn:()=>{const [sx,sy]=proj(b.x,b.y);drawShadow(sx,sy,13);const an=b.act?b.act.anim:(b.moving?'walk':'idle');drawChar2(b,G.sheets[b.cls],an,sx,sy);nameTag(sx,sy-64,b.name+' Lv'+b.lv,'#bfe0ff',9);
     if(b.sayT>0&&b.say){const w=cx.measureText(b.say).width+10;cx.fillStyle='rgba(255,255,255,.92)';cx.fillRect(sx-w/2,sy-92,w,14);cx.fillStyle='#222';cx.font='10px sans-serif';cx.textAlign='center';cx.fillText(b.say,sx,sy-82)}}});
-  for(const m of G.mons)objs.push({d:m.x+m.y,fn:()=>{const [sx,sy]=proj(m.x,m.y);const sc=m.sc;if(m.dead&&m.dt>4){cx.globalAlpha=Math.max(0,(6-m.dt)/2)}
+  for(const m of G.mons)objs.push({d:m.y,fn:()=>{const [sx,sy]=proj(m.x,m.y);const sc=m.sc;if(m.dead&&m.dt>4){cx.globalAlpha=Math.max(0,(6-m.dt)/2)}
     drawShadow(sx,sy,13*sc);const sh=G.msheets[m.ti];const an=m.dead?'die':m.act?'attack':m.moving?'walk':'idle';const ai=MANIMS.findIndex(a=>a[0]===an);const n=MANIMS[ai][1];
     const f=an==='idle'?Math.floor(m.t*4)%n:an==='walk'?Math.floor(m.t*8)%n:an==='die'?Math.min(n-1,Math.floor(m.dt*7)):Math.min(n-1,Math.floor(m.act.t/m.act.dur*n));
-    cx.save();cx.translate(sx,sy);const fl=Math.cos(m.face||0)-Math.sin(m.face||0)<0;if(fl)cx.scale(-1,1);cx.scale(sc,sc);if(m.flash>0)cx.globalAlpha*=0.65;if(m.frozen>0&&m.st.stun>0){cx.filter='hue-rotate(160deg) brightness(1.4)'}
+    cx.save();cx.translate(sx,sy);const fl=Math.cos(m.face||0)<0;if(fl)cx.scale(-1,1);cx.scale(sc,sc);if(m.flash>0)cx.globalAlpha*=0.65;if(m.frozen>0&&m.st.stun>0){cx.filter='hue-rotate(160deg) brightness(1.4)'}
     cx.drawImage(sh,f*64,ai*64,64,64,-32,-58,64,64);cx.restore();cx.filter='none';cx.globalAlpha=1;
     if(!m.dead){const w=m.boss?60:34;const top=sy-58*sc-6;if(m.hp<m.mhp||G.target===m){cx.fillStyle='#000';cx.fillRect(sx-w/2-1,top-1,w+2,6);cx.fillStyle='#2a0a0a';cx.fillRect(sx-w/2,top,w,4);cx.fillStyle=m.boss?'#ff9a2e':'#ff4a4a';cx.fillRect(sx-w/2,top,w*Math.max(0,m.hp/m.mhp),4)}
       nameTag(sx,top-3,(m.boss?'★ ':'')+m.name+' Lv'+m.lv,m.lv>PL.lv+10?'#ff8a8a':m.boss?'#ffb050':'#fff',9);if(G.target===m){cx.strokeStyle='#ff4a4a';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx,sy,20*sc,9*sc,0,0,7);cx.stroke()}}}});
-  objs.push({d:E.x+E.y,fn:()=>{const [sx,sy]=proj(E.x,E.y);drawShadow(sx,sy,13);const an=setActAnim(E);if(PL.buffs.length){cx.globalAlpha=0.25+0.1*Math.sin(G.t*6);cx.fillStyle='#ffe27a';cx.beginPath();cx.ellipse(sx,sy-24,18,28,0,0,7);cx.fill();cx.globalAlpha=1}
+  objs.push({d:E.y,fn:()=>{const [sx,sy]=proj(E.x,E.y);drawShadow(sx,sy,13);const an=setActAnim(E);if(PL.buffs.length){cx.globalAlpha=0.25+0.1*Math.sin(G.t*6);cx.fillStyle='#ffe27a';cx.beginPath();cx.ellipse(sx,sy-24,18,28,0,0,7);cx.fill();cx.globalAlpha=1}
     if(E.dead){cx.globalAlpha=Math.max(0.4,1-E.dt*0.2)}drawChar2(E,G.sheets[PL.cls],an,sx,sy);cx.globalAlpha=1;nameTag(sx,sy-66,PL.name+' Lv'+PL.lv,'#ffe27a',10)}});
   // projectiles & vfx as objects
-  for(const p of G.proj)objs.push({d:p.x+p.y+0.5,fn:()=>{const [sx,sy]=proj(p.x,p.y);if(!p.sh)return;const f=Math.floor(G.t*14)%VFN;const a=screenAng(p.vx,p.vy);const w=48*(p.sc||1);cx.save();cx.translate(sx,sy-18);cx.rotate(a);cx.drawImage(p.sh.canvas,f*64,0,64,64,-w/2,-w/2,w,w);cx.restore()}});
-  for(const v of G.vfx)objs.push({d:(v.follow?v.follow.x+v.follow.y:v.x+v.y)+(v.ground?-0.5:0.6),fn:()=>drawVfx(v)});
+  for(const p of G.proj)objs.push({d:p.y+0.5,fn:()=>{const [sx,sy]=proj(p.x,p.y);if(!p.sh)return;const f=Math.floor(G.t*14)%VFN;const a=screenAng(p.vx,p.vy);const w=48*(p.sc||1);cx.save();cx.translate(sx,sy-18);cx.rotate(a);cx.drawImage(p.sh.canvas,f*64,0,64,64,-w/2,-w/2,w,w);cx.restore()}});
+  for(const v of G.vfx)objs.push({d:(v.follow?v.follow.y:v.y)+(v.ground?-0.5:0.6),fn:()=>drawVfx(v)});
   objs.sort((a,b)=>a.d-b.d);for(const o of objs)o.fn();
   // click marker / dest
   if(G.path&&G.path.length){const p=G.path[G.path.length-1];const [sx,sy]=proj(p[0],p[1]);cx.strokeStyle='#9fe0ff';cx.lineWidth=1.5;cx.beginPath();cx.ellipse(sx,sy,10+Math.sin(G.t*8)*2,5,0,0,7);cx.stroke()}
@@ -437,6 +437,6 @@ function drawVfx(v){let wx=v.x,wy=v.y;if(v.follow){wx=v.follow.x;wy=v.follow.y}c
   let f=v.loop?Math.floor(v.t*12)%VFN:Math.min(VFN-1,Math.floor(v.t/v.dur*VFN));
   cx.save();if(v.alpha)cx.globalAlpha=v.alpha;
   if(v.beam){const [ex,ey]=proj(v.tx,v.ty);const len=Math.hypot(ex-sx,ey-sy);const a=Math.atan2(ey-sy,ex-sx);cx.translate(sx,sy-(v.z||0));cx.rotate(a);const h=(v.thick||1)*34;cx.drawImage(v.sh.canvas,f*64,0,64,64,0,-h/2,len,h)}
-  else if(v.ground){const w=v.w;cx.drawImage(v.sh.canvas,f*64,0,64,64,Math.round(sx-w/2),Math.round(sy-w/4),w,w/2)}
+  else if(v.ground){const w=v.w;cx.drawImage(v.sh.canvas,f*64,0,64,64,Math.round(sx-w/2),Math.round(sy-w/2),w,w)}
   else{const w=v.w;cx.translate(sx,sy-(v.z||0));if(v.rot)cx.rotate(v.rot);if(v.anchorBottom)cx.drawImage(v.sh.canvas,f*64,0,64,64,-w/2,-w*0.82,w,w);else cx.drawImage(v.sh.canvas,f*64,0,64,64,-w/2,-w/2-(v.follow?w*0.15:0),w,w)}
   cx.restore()}

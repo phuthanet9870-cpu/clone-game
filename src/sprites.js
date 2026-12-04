@@ -192,19 +192,14 @@ function buildMonSheet(arch,c1,c2){
 
 /* ---------- ISO TILES & OBJECTS ---------- */
 function shade(hex,k){const n=parseInt(hex.slice(1),16);const r=clamp(((n>>16)&255)*k,0,255),g=clamp(((n>>8)&255)*k,0,255),b=clamp((n&255)*k,0,255);return `rgb(${r|0},${g|0},${b|0})`}
+const TS=44;
 function mkTile(col,seed,opts={}){
-  const c=mkc(64,36),g=c.getContext('2d');let s=seed*977+3;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
-  g.beginPath();g.moveTo(32,0);g.lineTo(64,16);g.lineTo(32,32);g.lineTo(0,16);g.closePath();g.save();g.clip();
-  g.fillStyle=col;g.fillRect(0,0,64,32);
-  const n=opts.n||40;for(let i=0;i<n;i++){const x=R()*64,y=R()*32,k=R()<0.5?0.88:1.12;g.fillStyle=shade(opts.base||col,k);g.fillRect(x|0,y|0,2,1)}
-  if(opts.dots){for(let i=0;i<(opts.nd||6);i++){g.fillStyle=opts.dots;g.fillRect((R()*60+2)|0,(R()*28+2)|0,1,2)}}
-  if(opts.crack){g.strokeStyle=opts.crack;g.lineWidth=1;g.beginPath();let x=R()*40+10,y=R()*20+4;g.moveTo(x,y);for(let i=0;i<4;i++){x+=R()*8-2;y+=R()*5-1;g.lineTo(x,y)}g.stroke()}
-  g.restore();
-  g.strokeStyle='rgba(0,0,0,0.18)';g.lineWidth=1;g.beginPath();g.moveTo(0,16);g.lineTo(32,32);g.lineTo(64,16);g.stroke();
-  // thickness edge
-  g.fillStyle=shade(col.startsWith('#')?col:'#555555',0.6);g.beginPath();g.moveTo(0,16);g.lineTo(32,32);g.lineTo(32,35);g.lineTo(0,19);g.closePath();g.fill();
-  g.fillStyle=shade(col.startsWith('#')?col:'#555555',0.45);g.beginPath();g.moveTo(64,16);g.lineTo(32,32);g.lineTo(32,35);g.lineTo(64,19);g.closePath();g.fill();
-  crisp(c,128);return c}
+  const c=mkc(TS,TS),g=c.getContext('2d');let s=seed*977+3;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
+  g.fillStyle=col;g.fillRect(0,0,TS,TS);
+  const n=opts.n||40;for(let i=0;i<n;i++){const x=R()*TS,y=R()*TS,k=R()<0.5?0.9:1.1;g.fillStyle=shade(opts.base||col,k);g.fillRect(x|0,y|0,2,2)}
+  if(opts.dots){for(let i=0;i<(opts.nd||6);i++){g.fillStyle=opts.dots;g.fillRect((R()*(TS-4)+2)|0,(R()*(TS-5)+2)|0,1,3)}}
+  if(opts.crack){g.strokeStyle=opts.crack;g.lineWidth=1;g.beginPath();let x=R()*30+6,y=R()*20+4;g.moveTo(x,y);for(let i=0;i<4;i++){x+=R()*8-2;y+=R()*8-1;g.lineTo(x,y)}g.stroke()}
+  return c}
 function mkObj(kind,pal,seed){
   const c=mkc(64,96),g=c.getContext('2d');let s=seed*31+7;const R=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
   g.translate(32,88);

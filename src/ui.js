@@ -243,7 +243,7 @@ function drawMini(){if(!G.map)return;if(miniZone!==G.zone.id){miniZone=G.zone.id
 const stage=$('#stage');
 function resize(){const s=innerHeight/540;VW=Math.max(480,Math.ceil(innerWidth/s));VH=540;cv.width=VW;cv.height=VH;cx.imageSmoothingEnabled=false;cv.style.width=innerWidth+'px';cv.style.height=innerHeight+'px';cv.style.left='0px';cv.style.top='0px'}
 addEventListener('resize',resize);
-function mouseWorld(e){const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*VW,sy=(e.clientY-r.top)/r.height*VH;const [wx,wy]=unproj(sx,sy+20);G.mouse={sx,sy,wx,wy}}
+function mouseWorld(e){const r=cv.getBoundingClientRect();const sx=(e.clientX-r.left)/r.width*VW,sy=(e.clientY-r.top)/r.height*VH;const [wx,wy]=unproj(sx,sy);G.mouse={sx,sy,wx,wy}}
 cv.addEventListener('mousemove',mouseWorld);
 cv.addEventListener('mousedown',e=>{if(!G.started||E.dead)return;mouseWorld(e);const {sx,sy,wx,wy}=G.mouse;
   // npc

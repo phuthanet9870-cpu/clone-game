@@ -2,7 +2,7 @@
 /* ===================== UI / CHAT / MARKET / GM / MAIN ===================== */
 const $=s=>document.querySelector(s);
 const UI=$('#ui');
-const SAVE_KEY='eldia_save_v1';
+let SLOT=1;const keyOf=n=>n===1?'eldia_save_v1':'eldia_save_v1_s'+n;
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 /* ---------- chat ---------- */
@@ -49,7 +49,10 @@ function itemTip(it){if(it.k==='pot')return `<b style="color:#fff">${esc(it.nm)}
   if(it.atk)h+=`<br>ATK <b>${Math.round(it.atk*rf)}</b>${it.ref?` <span style="color:#9fe0ff">(${it.atk} +${it.ref})</span>`:''}`;if(it.matk)h+=`<br>MATK <b>${Math.round(it.matk*rf)}</b>${it.ref?` <span style="color:#9fe0ff">(${it.matk} +${it.ref})</span>`:''}`;
   if(it.def)h+=`<br>DEF <b>${Math.round(it.def*rf+it.ref*2)}</b> · MDEF ${Math.round(it.mdef*rf)}`;
   for(const [k,v] of it.aff)h+=`<br><span style="color:#8affb0">+${v} ${AFF_NAME[k]}</span>`;
+  const cur=PL.eq[it.slot];if(cur&&cur!==it){const d=eqPow(it)-eqPow(cur);const lab=it.slot==='weapon'?(it.matk?'MATK':'ATK'):it.def?'DEF':'โบนัสรวม';h+=`<br>เทียบกับที่สวมอยู่: <b style="color:${d>=0?'#7aff9a':'#ff6a6a'}">${d>=0?'▲ +':'▼ '}${Math.round(d)} ${lab}</b>`}
+  if(it.slot==='weapon'&&it.cls!==PL.cls)h+='<br><span style="color:#ff6a6a">ใช้ไม่ได้กับอาชีพนี้</span>';
   h+=`<br><span style="color:#aaa">มูลค่า ~${fmt(itemValue(it))}z</span>`;return h}
+function eqPow(it){const rf=1+0.08*it.ref;if(it.slot==='weapon')return (it.atk||it.matk)*rf;if(it.def)return it.def*rf+it.ref*2;return it.aff.reduce((a,[k,v])=>a+v,0)}
 function skillTip(sk){const lv=skLv(sk.id);let h=`<b style="color:#ffe27a">${sk.name}</b> ${sk.t==='pas'?'<i>(Passive)</i>':''}<br>Lv ${lv}/${sk.max} · ต้อง Lv${sk.rq}<br>${sk.desc}`;
   if(sk.t==='act'){const l=Math.max(1,lv);h+=`<br>ดาเมจ: <b>${Math.round(skPct(sk,l))}%</b>${sk.hits>1?' ×'+sk.hits:''}${sk.cnt>1?' ×'+sk.cnt+' ดอก':''}<br>SP ${skSp(sk,l)} · CD ${sk.cd}s · ระยะ ${sk.k==='buff'||sk.k==='heal'?'ตัวเอง':sk.k==='self'?'รอบตัว '+sk.rad:sk.rng} ช่อง${sk.rad&&sk.k!=='self'?' · รัศมี '+sk.rad:''}`;
     if(sk.bf)h+='<br>'+Object.entries(sk.bf).map(([k,v])=>`${k} ${v>0?'+':''}${+(v*l).toFixed(1)}`).join(', ')}
@@ -57,14 +60,14 @@ function skillTip(sk){const lv=skLv(sk.id);let h=`<b style="color:#ffe27a">${sk.
   if(sk.pre.length)h+='<br><span style="color:#aaa">ต้องมี: '+sk.pre.map(([i,l])=>SKI[PL.cls+':'+i].name+' Lv'+l).join(', ')+'</span>';return h}
 const tip=$('#tip');
 UI.addEventListener('mouseover',e=>{const t=e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}const [k,v]=t.dataset.tip.split('|');let h='';
-  if(k==='inv'){const it=PL.inv.find(x=>x.uid==+v);if(it)h=itemTip(it)}else if(k==='eq'){const it=PL.eq[v];if(it)h=itemTip(it)}else if(k==='sk'){h=skillTip(SKI[PL.cls+':'+v])}else if(k==='mk'){const l=MK.list.find(x=>x.id==+v);if(l)h=itemTip(l.item)}else if(k==='txt')h=v;
+  if(k==='inv'){const it=PL.inv.find(x=>x.uid==+v);if(it)h=itemTip(it)}else if(k==='eq'){const it=PL.eq[v];if(it)h=itemTip(it)}else if(k==='sk'){h=skillTip(SKI[PL.cls+':'+v])}else if(k==='sto'){const it=PL.store.find(x=>x.uid==+v);if(it)h=itemTip(it)}else if(k==='mk'){const l=MK.list.find(x=>x.id==+v);if(l)h=itemTip(l.item)}else if(k==='txt')h=v;
   if(!h){tip.style.display='none';return}tip.innerHTML=h;tip.style.display='block';posTip(e)});
 UI.addEventListener('mousemove',e=>{if(tip.style.display==='block')posTip(e)});
 function posTip(e){const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-h-8,e.clientY+14)+'px'}
 
 /* ---------- windows ---------- */
 const WINS={};let selInv=null,selSk=null,selRef=null,refMsg='',mkSel=null;
-const WDEF={char:['ตัวละคร & สเตตัส (C)',20,70,360],skill:['สกิลทรี (K)',20,70,820],inv:['กระเป๋า (I)',400,70,430],refine:['ตีบวก (R)',300,90,420],market:['ตลาดกลาง (M)',180,60,640],warp:['วาร์ป (W)',300,90,340],shop:['ร้านค้า (B)',300,90,380],opt:['ตั้งค่า / ออโต้ (O)',300,90,320],gm:['GM Panel /gmsf',560,50,380],lab:['Sprite Lab',60,40,860]};
+const WDEF={char:['ตัวละคร & สเตตัส (C)',20,70,360],skill:['สกิลทรี (K)',20,70,820],inv:['กระเป๋า (I)',400,70,430],refine:['ตีบวก (R)',300,90,420],market:['ตลาดกลาง (M)',180,60,640],warp:['วาร์ป (W)',300,90,340],shop:['ร้านค้า (B)',300,90,380],opt:['ตั้งค่า / ออโต้ (O)',300,90,320],quest:['ภารกิจ (J)',300,80,420],store:['คลังเก็บของ (T)',300,80,430],gm:['GM Panel /gmsf',560,50,380],lab:['Sprite Lab',60,40,860]};
 function toggleWin(id,force){let w=WINS[id];if(!w){const d=WDEF[id];const el=document.createElement('div');el.className='win';el.style.left=d[1]+'px';el.style.top=d[2]+'px';el.style.width=d[3]+'px';
     el.innerHTML=`<div class="wh"><span>${d[0]}</span><button data-a="close:${id}">✕</button></div><div class="wb"></div>`;UI.appendChild(el);w=WINS[id]={el,body:el.querySelector('.wb'),open:false};
     const h=el.querySelector('.wh');let dr=null;h.onmousedown=e=>{if(e.target.tagName==='BUTTON')return;dr=[e.clientX-el.offsetLeft,e.clientY-el.offsetTop];UI.appendChild(el)};addEventListener('mousemove',e=>{if(dr){el.style.left=Math.max(0,e.clientX-dr[0])+'px';el.style.top=Math.max(0,e.clientY-dr[1])+'px'}});addEventListener('mouseup',()=>dr=null)}
@@ -95,8 +98,8 @@ const RENDER={
  inv(){const P=PL;let h=`<div>Zeny: <b style="color:#ffe27a">${fmt(P.zeny)}</b> · ${P.inv.length}/${INV_MAX}</div><div class="igrid">`;
   for(let i=0;i<INV_MAX;i++){const it=P.inv[i];h+=it?`<div class="slot ${selInv===it.uid?'sel':''}" data-a="inv:${it.uid}" data-tip="inv|${it.uid}" style="border-color:${it.k==='eq'?RAR[it.rar].c:'#443c58'}">${img(itemIcon(it),32)}${it.qty>1?`<i class="q">${it.qty}</i>`:''}${it.ref?`<i class="rf">+${it.ref}</i>`:''}</div>`:'<div class="slot"></div>'}
   h+='</div>';const it=P.inv.find(x=>x.uid===selInv);
-  if(it){h+=`<div class="skd">${itemTip(it)}<br>${it.k==='eq'?`<button data-a="equip:${it.uid}">สวมใส่</button> <button data-a="goref:${it.uid}">ตีบวก</button> `:it.k==='pot'?`<button data-a="usepot:${it.uid}">ใช้</button> `:''}<button data-a="sell:${it.uid}">ขาย NPC (${fmt(itemValue(it))}z)</button> <button data-a="mkl:${it.uid}">ลงตลาดกลาง</button></div>`}
-  h+=`<div style="margin-top:6px"><button data-a="sellbelow:0">ขาย Common ทั้งหมด</button> <button data-a="sellbelow:1">ขาย ≤Uncommon</button> <button data-a="sellbelow:2">ขาย ≤Rare</button></div>`;return h},
+  if(it){h+=`<div class="skd">${itemTip(it)}<br>${it.k==='eq'?`<button data-a="equip:${it.uid}">สวมใส่</button> <button data-a="goref:${it.uid}">ตีบวก</button> `:it.k==='pot'?`<button data-a="usepot:${it.uid}">ใช้</button> `:''}<button data-a="sell:${it.uid}">ขาย NPC (${fmt(itemValue(it))}z)</button> <button data-a="mkl:${it.uid}">ลงตลาดกลาง</button> <button data-a="stor:${it.uid}">ฝากคลัง</button></div>`}
+  h+=`<div style="margin-top:6px"><button data-a="sortinv">เรียงกระเป๋า</button> <button data-a="sellbelow:0">ขาย Common ทั้งหมด</button> <button data-a="sellbelow:1">ขาย ≤Uncommon</button> <button data-a="sellbelow:2">ขาย ≤Rare</button></div>`;return h},
  refine(){const cands=[...SLOTS.map(s=>PL.eq[s]).filter(Boolean),...PL.inv.filter(x=>x.k==='eq')];const it=cands.find(x=>x.uid===selRef);const st=PL.inv.find(x=>x.id==='stone'),bl=PL.inv.find(x=>x.id==='bless');
   let h=`<div class="note">เลือกอุปกรณ์ที่จะตีบวก (ซ้ายบน=สวมอยู่)</div><div class="igrid" style="grid-template-columns:repeat(8,1fr)">${cands.map(c=>`<div class="slot ${selRef===c.uid?'sel':''}" data-a="refsel:${c.uid}" data-tip="${PL.inv.includes(c)?'inv':'eq'}|${PL.inv.includes(c)?c.uid:c.slot}" style="border-color:${RAR[c.rar].c}">${img(itemIcon(c),32)}${c.ref?`<i class="rf">+${c.ref}</i>`:''}</div>`).join('')}</div>`;
   if(it){const c=refineCost(it),rate=G.refine100?100:(it.ref>=MAX_REFINE?0:REFINE_RATE[it.ref]);const fail=it.ref<=7?'ไม่เกิดอะไร':it.ref>=15?'<b style="color:#ff6a6a">ไอเทมแตก!</b>':'ระดับลด −1';
@@ -108,9 +111,18 @@ const RENDER={
   <div class="mkbar">${[['all','ทั้งหมด'],['mine','ของฉัน'],...RAR.map((r,i)=>[String(i),r.n])].map(([k,n])=>`<button class="${MK.filter===k?'on':''}" data-a="mkf:${k}">${n}</button>`).join('')}<input id="mkq" placeholder="ค้นหา" value="${esc(MK.q)}"></div>
   <div class="mklist">${L.map(l=>`<div class="mkrow" data-tip="mk|${l.id}">${img(itemIcon(l.item),28)}<span style="color:${l.item.k==='eq'?RAR[l.item.rar].c:'#fff'};flex:1">${esc(itemName(l.item))}${l.item.qty>1?' ×'+l.item.qty:''} <small>${l.item.ilvl?'iLv'+l.item.ilvl:''}</small></span><small>${esc(l.seller)}</small><b style="color:#ffe27a;width:90px;text-align:right">${fmt(l.price)}z</b>${l.mine?`<button data-a="mkc:${l.id}">ยกเลิก</button>`:`<button data-a="mkb:${l.id}" ${PL.zeny<l.price?'disabled':''}>ซื้อ</button>`}</div>`).join('')||'<div class="note">ไม่พบรายการ</div>'}</div>
   <div class="note">ลงขาย: เปิดกระเป๋า (I) → เลือกไอเทม → "ลงตลาดกลาง". บอทผู้เล่นจะซื้อของคุณถ้าราคาไม่แพงเกินจริง (ราคาตลาดอ้างอิง ≈ มูลค่า×3.5)</div>`},
- warp(){return ZONES.map(z=>`<button class="wz" data-a="warp:${z.id}" ${PL.zone===z.id?'disabled':''}>${z.name}<small>${z.safe?'เขตปลอดภัย':`Lv ${z.lv[0]}–${z.lv[1]}`}</small></button>`).join('')},
+ warp(){return `<div class="note">ค่าวาร์ป ${fmt(PL.lv*5)}z (กลับเมืองฟรี)</div>`+ZONES.map(z=>`<button class="wz" data-a="warp:${z.id}" ${PL.zone===z.id?'disabled':''}>${z.name}<small>${z.safe?'เขตปลอดภัย':`Lv ${z.lv[0]}–${z.lv[1]}`}</small></button>`).join('')},
  shop(){const rows=[...POTS.map((p,i)=>[mkPot('hp',i,1),p.price]),...POTS.map((p,i)=>[mkPot('sp',i,1),Math.round(p.price*1.2)]),[mkMat('stone',1),MATS.stone.price],[mkMat('bless',1),MATS.bless.price]];
-  return `<div>Zeny: <b style="color:#ffe27a">${fmt(PL.zeny)}</b></div>`+rows.map(([it,pr],i)=>`<div class="mkrow">${img(itemIcon(it),28)}<span style="flex:1">${it.nm}</span><b style="color:#ffe27a">${fmt(pr)}z</b><button data-a="buy:${i}:1" ${PL.zeny<pr?'disabled':''}>×1</button><button data-a="buy:${i}:10" ${PL.zeny<pr*10?'disabled':''}>×10</button></div>`).join('')},
+  const rc=PL.lv*PL.lv*20;return `<div>Zeny: <b style="color:#ffe27a">${fmt(PL.zeny)}</b></div><div style="margin:4px 0"><button data-a="resetst">รีเซ็ตสเตตัส (${fmt(rc)}z)</button> <button data-a="resetsk">รีเซ็ตสกิล (${fmt(rc)}z)</button></div>`+rows.map(([it,pr],i)=>`<div class="mkrow">${img(itemIcon(it),28)}<span style="flex:1">${it.nm}</span><b style="color:#ffe27a">${fmt(pr)}z</b><button data-a="buy:${i}:1" ${PL.zeny<pr?'disabled':''}>×1</button><button data-a="buy:${i}:10" ${PL.zeny<pr*10?'disabled':''}>×10</button></div>`).join('')},
+
+ quest(){const zid=PL.zone;const rec=ZONES.find(z=>z.id>0&&PL.lv<=z.lv[1])||ZONES[7];let h=`<div class="note">โซนแนะนำสำหรับ Lv${PL.lv}: <b style="color:#9fe0ff">${rec.name}</b> (Lv${rec.lv[0]}–${rec.lv[1]}) <button data-a="warp:${rec.id}">วาร์ป</button></div>`;
+  if(zid===0)return h+'<div class="note">เข้าโซนล่ามอนเพื่อรับภารกิจของโซนนั้น (ล่าตามลำดับ ตัวสุดท้ายคือบอส ได้ของหายาก)</div>';
+  const Z=ZONES[zid],q=questCur(zid),n=Z.mons.length;h+=`<h4 style="margin:6px 0;color:#ffe27a">${Z.name}</h4>`;
+  for(let i=0;i<n;i++){const f=questInfo(zid,i);const st=i<q.i?'done':i===q.i?'cur':'lock';
+    h+=`<div class="mkrow" style="opacity:${st==='lock'?.45:1}"><span style="width:20px">${st==='done'?'✔':st==='cur'?'▶':'🔒'}</span><span style="flex:1">ล่า ${f.boss?'★ ':''}${f.name} ×${f.need} <small>Lv${f.lv}</small>${st==='cur'?` — <b>${q.p}/${f.need}</b>`:''}<br><small style="color:#9a90b8">รางวัล ${fmt(f.exp)} EXP · ${fmt(f.zeny)}z · Stone ×${f.stone}${f.boss?' · ของหายาก + Blessed ×2':''}</small></span>${st==='cur'&&q.claim?`<button data-a="claim:${zid}">รับรางวัล</button>`:''}</div>`}
+  return h},
+ store(){let h=`<div>${PL.store.length}/60 · คลิกไอเทมเพื่อนำกลับกระเป๋า (ฝากจากหน้ากระเป๋า)</div><div class="igrid">`;
+  for(let i=0;i<60;i++){const it=PL.store[i];h+=it?`<div class="slot" data-a="sto:${it.uid}" data-tip="sto|${it.uid}" style="border-color:${it.k==='eq'?RAR[it.rar].c:'#443c58'}">${img(itemIcon(it),32)}${it.qty>1?`<i class="q">${it.qty}</i>`:''}${it.ref?`<i class="rf">+${it.ref}</i>`:''}</div>`:'<div class="slot"></div>'}return h+'</div>'},
  opt(){return `<div>Auto-Farm: <b>${G.auto?'ON':'OFF'}</b> <button data-a="auto">สลับ (F)</button></div>
   <div class="note">ออโต้: หาเป้าหมายใกล้สุด → ใช้สกิลตามลำดับช่องสกิลบาร์ (1→0) → ตีธรรมดา → เก็บของ</div>
   <label>ใช้ HP Potion เมื่อ HP < <b id="ohp">${G.autoCfg.hp}</b>%<input type="range" min="0" max="95" value="${G.autoCfg.hp}" data-r="hp"></label>
@@ -167,7 +179,13 @@ UI.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.di
    case 'mkf':MK.filter=r[0];rf('market');break;
    case 'mkb':marketBuy(+r[0]);break;
    case 'mkc':marketCancel(+r[0]);break;
-   case 'warp':loadZone(+r[0]);rf('warp');break;
+   case 'warp':{const id=+r[0],fee=id===0||G.god?0:PL.lv*5;if(PL.zeny<fee){flash('Zeny ไม่พอค่าวาร์ป');break}PL.zeny-=fee;loadZone(id);rf('warp')}break;
+   case 'claim':claimQuest(+r[0]);rf('quest','char','inv');break;
+   case 'stor':{const i=PL.inv.findIndex(x=>x.uid===+r[0]);if(i>=0&&PL.store.length<60){PL.store.push(PL.inv.splice(i,1)[0]);selInv=null}else flash('คลังเต็ม');rf('inv','store')}break;
+   case 'sto':{const i=PL.store.findIndex(x=>x.uid===+r[0]);if(i>=0){if(giveItem(PL.store[i]))PL.store.splice(i,1);else flash('กระเป๋าเต็ม')}rf('inv','store')}break;
+   case 'sortinv':PL.inv.sort((a,b)=>(a.k==='eq'?0:1)-(b.k==='eq'?0:1)||(b.rar||0)-(a.rar||0)||(b.ilvl||0)-(a.ilvl||0));rf('inv');break;
+   case 'resetst':{const c=PL.lv*PL.lv*20;if(PL.zeny<c){flash('Zeny ไม่พอ');break}PL.zeny-=c;gmAct(['resetst']);flash('รีเซ็ตสเตตัสแล้ว')}break;
+   case 'resetsk':{const c=PL.lv*PL.lv*20;if(PL.zeny<c){flash('Zeny ไม่พอ');break}PL.zeny-=c;gmAct(['resetsk']);flash('รีเซ็ตสกิลแล้ว')}break;
    case 'buy':{const rows=[...POTS.map((p,i)=>[()=>mkPot('hp',i,1),p.price]),...POTS.map((p,i)=>[()=>mkPot('sp',i,1),Math.round(p.price*1.2)]),[()=>mkMat('stone',1),MATS.stone.price],[()=>mkMat('bless',1),MATS.bless.price]];const [mk,pr]=rows[+r[0]],n=+r[1];
      if(PL.zeny>=pr*n){const it=mk();it.qty=n;if(giveItem(it)){PL.zeny-=pr*n;sfx('coin')}else flash('กระเป๋าเต็ม')}rf('shop','inv')}break;
    case 'auto':toggleAuto();rf('opt');break;
@@ -211,14 +229,14 @@ function gmAct(r){const k=r[0];const rf=refreshWin;
   else if(k==='boss'&&!G.zone.safe){const m=spawnMon(G.zone.mons.length-1,[E.x+3,E.y+3])}
   else if(k==='mkt'){for(let i=0;i<20;i++)MK.list.push(botItem())}
   else if(k==='lab')toggleWin('lab',true);
-  else if(k==='wipe'){try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()}
+  else if(k==='wipe'){try{localStorage.removeItem(keyOf(SLOT))}catch(e){}location.reload()}
   derive();['gm','char','skill','inv','market'].forEach(rf)}
 
 /* ---------- HUD ---------- */
 function hudInit(){
   const keys='1234567890';
   $('#bar').innerHTML=Array.from({length:10},(_,i)=>`<div class="bs" data-a="slot:${i}" id="bs${i}"><span class="kn">${keys[i]}</span><span class="cdm"></span></div>`).join('')+`<div class="bs pot" data-a="hp"><span class="kn">Q</span><img src="${urlOf(itemIcon(mkPot('hp',0,1)))}"><i id="qhp"></i></div><div class="bs pot" data-a="sp"><span class="kn">E</span><img src="${urlOf(itemIcon(mkPot('sp',0,1)))}"><i id="qsp"></i></div>`;
-  $('#menu').innerHTML=[['char','C 🧍'],['skill','K ✨'],['inv','I 🎒'],['refine','R 🔨'],['market','M 💰'],['warp','W 🌀'],['shop','B 🛒'],['opt','O ⚙']].map(([i,n])=>`<button data-a="menu:${i}">${n}</button>`).join('');
+  $('#menu').innerHTML=[['char','C 🧍'],['skill','K ✨'],['inv','I 🎒'],['quest','J 📜'],['store','T 📦'],['refine','R 🔨'],['market','M 💰'],['warp','W 🌀'],['shop','B 🛒'],['opt','O ⚙']].map(([i,n])=>`<button data-a="menu:${i}">${n}</button>`).join('');
 }
 let hudT=0;
 function hudUpdate(dt){hudT-=dt;if(hudT>0)return;hudT=0.12;const P=PL,D=P.D;
@@ -230,6 +248,7 @@ function hudUpdate(dt){hudT-=dt;if(hudT>0)return;hudT=0.12;const P=PL,D=P.D;
     const cd=sk?(P.cd[id]||0):0;const tot=sk?skCd(sk):1;el.querySelector('.cdm').style.height=sk&&cd>0?Math.min(100,cd/Math.max(0.3,tot)*100)+'%':'0';el.classList.toggle('nosp',!!sk&&!G.infSp&&P.sp<skSp(sk,skLv(id)))}
   const cnt=k=>P.inv.filter(x=>x.k==='pot'&&x.kind===k).reduce((a,b)=>a+b.qty,0);$('#qhp').textContent=cnt('hp');$('#qsp').textContent=cnt('sp');
   $('#buffs').innerHTML=P.buffs.map(b=>`<span>${esc(b.name||b.id)} ${Math.ceil(b.t)}s</span>`).join('');
+{const z=G.zone.id;let t='';if(z>0){const q=questCur(z);if(q.i<G.zone.mons.length){const f=questInfo(z,q.i);t=q.claim?'📜 ภารกิจสำเร็จ! กด J รับรางวัล':`📜 ล่า ${f.name} ${q.p}/${f.need}`}else t='📜 ภารกิจโซนนี้ครบแล้ว'}$('#qtrack').textContent=t}
   $('#autob').textContent=G.auto?'AUTO ON (F)':'AUTO OFF (F)';
   drawMini();
   ['char','inv','market','refine','shop'].forEach(i=>{if(WINS[i]&&WINS[i].open&&(i==='char'||i==='shop'))refreshWin(i)});
@@ -258,7 +277,7 @@ addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='
   if(e.key==='Enter'){$('#chatin').focus();e.preventDefault();return}
   if(e.key==='Escape'){for(const id in WINS)toggleWin(id,false);return}
   if(/^[0-9]$/.test(k)){manualCast((+k+9)%10);return}
-  const mp={c:'char',k:'skill',i:'inv',r:'refine',m:'market',w:'warp',b:'shop',o:'opt'};
+  const mp={j:'quest',t:'store',c:'char',k:'skill',i:'inv',r:'refine',m:'market',w:'warp',b:'shop',o:'opt'};
   if(k==='f'){toggleAuto();return}if(k==='q'){usePotion('hp');return}if(k==='e'){usePotion('sp');return}
   if(k===' '){e.preventDefault();if(!G.zone.safe){const m=nearestMon(E.x,E.y,14);if(m){G.target=m;G.auto=false}}return}
   if(mp[k]){toggleWin(mp[k]);return}G.keys[k]=true});
@@ -266,24 +285,28 @@ addEventListener('keyup',e=>{G.keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>G.keys={});
 
 /* ---------- save / load ---------- */
-function save(){if(!PL)return;try{const o=Object.assign({},PL);delete o.D;localStorage.setItem(SAVE_KEY,JSON.stringify({PL:o,rate:G.rate,mk:MK.list.filter(l=>l.mine)}))}catch(e){}}
-function loadSave(){try{const s=localStorage.getItem(SAVE_KEY);if(!s)return null;return JSON.parse(s)}catch(e){return null}}
+function save(){if(!PL)return;try{const o=Object.assign({},PL);delete o.D;localStorage.setItem(keyOf(SLOT),JSON.stringify({PL:o,rate:G.rate,mk:MK.list.filter(l=>l.mine)}))}catch(e){}}
+function loadSave(n){try{const s=localStorage.getItem(keyOf(n||SLOT));if(!s)return null;return JSON.parse(s)}catch(e){return null}}
 
 /* ---------- title / boot ---------- */
 let selCls='sword';
 function buildSheets(){for(const c of ['sword','archer','mage','npc_smith','npc_shop','npc_warp'])if(!G.sheets[c])G.sheets[c]=buildCharSheet(c)}
 function titleInit(){buildSheets();
-  const sv=loadSave();const cards=$('#cards');
+  let sv=null;const cards=$('#cards');
+  try{localStorage.setItem('eldia_t','1');localStorage.removeItem('eldia_t')}catch(e){$('#lsnote').textContent='⚠ เบราว์เซอร์นี้ไม่อนุญาตให้เซฟ — ความคืบหน้าจะหายเมื่อปิดหน้า'}
+  const slotsEl=$('#slots');
+  function pick(n){SLOT=n;sv=loadSave(n);slotsEl.innerHTML=[1,2,3].map(i=>{const x=loadSave(i);return `<button data-s="${i}" class="${i===n?'on':''}">ช่อง ${i}: ${x?esc(x.PL.name)+' '+CLASSES[x.PL.cls].name+' Lv'+x.PL.lv:'ว่าง'}</button>`}).join('');
+    $('#cont').style.display=sv?'inline-block':'none';if(sv)$('#cont').textContent=`▶ เล่นต่อช่อง ${n}`;$('#start').textContent=sv?'▶ เริ่มใหม่ (ทับเซฟช่องนี้)':'▶ เริ่มเกมใหม่'}
+  slotsEl.onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.s)};pick(1);
   cards.innerHTML=['sword','archer','mage'].map(c=>`<div class="card ${c===selCls?'sel':''}" data-c="${c}"><canvas width="128" height="128" id="pv_${c}"></canvas><b>${CLASSES[c].name}</b><small>${CLASSES[c].en}</small><p>${CLASSES[c].desc}</p></div>`).join('');
   cards.onclick=e=>{const c=e.target.closest('.card');if(c){selCls=c.dataset.c;cards.querySelectorAll('.card').forEach(x=>x.classList.toggle('sel',x===c))}};
-  $('#cont').style.display=sv?'inline-block':'none';if(sv)$('#cont').textContent=`▶ เล่นต่อ: ${sv.PL.name} (${CLASSES[sv.PL.cls].name} Lv${sv.PL.lv})`;
   $('#start').onclick=()=>startGame(null);$('#cont').onclick=()=>startGame(sv);
   (function anim(){if(G.started)return;const t=performance.now()/1000;for(const c of ['sword','archer','mage']){const cvp=$('#pv_'+c);if(!cvp)continue;const g=cvp.getContext('2d');g.clearRect(0,0,128,128);g.imageSmoothingEnabled=false;const an=c===selCls?2:0;const n=ANIMS[an][1];g.drawImage(G.sheets[c],(Math.floor(t*(an?7:5))%n)*64,(an*4)*64,64,64,0,0,128,128)}requestAnimationFrame(anim)})()}
 function startGame(sv){
-  if(sv){PL=sv.PL;G.rate=sv.rate||5;UID=1e6;PL.buffs=[];PL.cd={};if(PL.bar.length!==10)PL.bar=new Array(10).fill(null)}
+  if(sv){PL=sv.PL;G.rate=sv.rate||5;UID=1e6;PL.buffs=[];PL.cd={};PL.store=PL.store||[];PL.q=PL.q||{};if(PL.bar.length!==10)PL.bar=new Array(10).fill(null)}
   else{const nm=($('#pname').value||'Hero').trim().slice(0,14)||'Hero';PL=newPlayer(nm,selCls);setLevel(1);PL.statPts=START_PTS;PL.hp=1;
     // starter: learn nothing; give 1 skill point so tutorial can learn first skill
-    PL.skillPts=1}
+    PL.skillPts=1;PL.store=[];PL.q={}}
   E={kind:'player',x:0,y:0,dir:0,t:0,act:null,dead:false,dt:0};derive();if(!sv){PL.hp=PL.D.mhp;PL.sp=PL.D.msp}
   marketInit();if(sv&&sv.mk)MK.list.push(...sv.mk);
   $('#title').style.display='none';$('#game').style.display='block';resize();hudInit();loadZone(sv?(PL.zone||0):0);G.started=true;

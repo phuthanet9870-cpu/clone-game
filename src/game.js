@@ -40,7 +40,7 @@ function derive(){
   D.aspd=Math.min(3.2,1+T.agi*0.004+T.dex*0.0015+(m.aspd||0)/100);
   D.ms=4.6*(1+(m.ms||0)/100)*G.speedX;
   D.hpReg=D.mhp*(0.002+(m.regen||0)/100)+T.vit*0.05;D.spReg=1+D.msp*0.004+T.int*0.04+D.msp*(m.spRegen||0)/100;
-  D.ls=m.lifesteal||0;D.block=Math.min(60,m.block||0);D.dmgRed=Math.min(75,m.dmgRed||0);D.cdr=Math.min(60,m.cdr||0);D.skillP=m.skillP||0;
+  D.fire=m.fire||0;D.ls=m.lifesteal||0;D.block=Math.min(60,m.block||0);D.dmgRed=Math.min(75,m.dmgRed||0);D.cdr=Math.min(60,m.cdr||0);D.skillP=m.skillP||0;
   P.D=D;if(P.hp>D.mhp)P.hp=D.mhp;if(P.sp>D.msp)P.sp=D.msp;return D}
 const skLv=id=>PL.skills[id]||0;
 function skillCanLearn(sk){const lv=skLv(sk.id);if(lv>=sk.max||PL.skillPts<=0)return false;if(PL.lv<sk.rq)return false;for(const [pid,pl] of sk.pre)if(skLv(pid)<pl)return false;return true}
@@ -111,7 +111,7 @@ function setDir(e,dx,dy){if(Math.abs(dy)>Math.abs(dx)*0.8)e.dir=dy>0?0:3;else e.
 
 /* ===================== ZONES ===================== */
 function loadZone(id,keepPos){
-  const Z=ZONES[id];G.zone=Z;PL.zone=id;G.map=genZoneMap(id);G.mons=[];G.bots=[];G.npcs=[];G.loots=[];G.proj=[];G.vfx=[];G.areas=[];G.sched=[];G.respawn=[];G.pops=[];G.target=null;G.path=null;G.queued=null;
+  const Z=ZONES[id];G.zone=Z;PL.zone=id;G.map=genZoneMap(id);G.mons=[];G.bots=[];G.npcs=[];G.loots=[];G.proj=[];G.vfx=[];G.areas=[];G.sched=[];G.respawn=[];G.pops=[];G.target=null;G.path=null;G.queued=null;G.tele=[];
   G.tiles={g:Z.pal.g.map((c,i)=>mkTile(c,i+1+id*3,{dots:shade(c,1.25),nd:10})),g2:Z.pal.g.map((c,i)=>mkTile(c,i+9+id*3,{dots:shade(c,0.7),nd:8})),p:[mkTile(Z.pal.p,50+id,{n:50}),mkTile(Z.pal.p,51+id,{n:50})],
     l:[mkTile(Z.pal.liq,60+id,{n:80,dots:shade(Z.pal.liq,1.4),nd:12,crack:id===5?'#ffd060':null}),mkTile(Z.pal.liq,61+id,{n:80,dots:shade(Z.pal.liq,1.4),nd:12,crack:id===5?'#ffd060':null})],
     o:[0,1,2].map(i=>mkObj(Z.pal.obj,Z.pal,i+id*5)),isTown:id===0};
@@ -134,7 +134,7 @@ function spawnMon(ti,at){const Z=G.zone;const T=Z.mons[ti];const boss=ti===Z.mon
   const [x,y]=at||randSpotAny();const bm=boss?1:1;
   const hp=(30+0.25*lv*lv+8*lv)*(boss?14:1);
   const m={kind:'mon',ti,name:T[0],arch:T[1],lv,boss,hp,mhp:hp,atk:(6+2.6*lv)*(boss?1.8:1),def:2+1.2*lv,flee:20+1.25*lv,mhit:lv+60,x,y,sx:x,sy:y,dir:0,spd:(boss?2.6:2.2+(T[1]==='bat'?1.6:T[1]==='wolf'?1.2:0)),
-    sc:boss?1.7:(T[1]==='golem'?1.15:T[1]==='slime'?1:1),state:'idle',t:Math.random()*5,st:{stun:0,slow:0,dots:[]},atkCd:0,act:null,dead:false,dt:0,wt:rnd(0,3),ranged:T[1]==='eye'||T[1]==='dragon',rng:T[1]==='eye'||T[1]==='dragon'?7:(boss?2.2:1.5),aggro:false};
+    sc:boss?1.7:(T[1]==='golem'?1.15:T[1]==='slime'?1:1),state:'idle',t:Math.random()*5,st:{stun:0,slow:0,dots:[]},atkCd:0,act:null,dead:false,dt:0,bossT:5,wt:rnd(0,3),ranged:T[1]==='eye'||T[1]==='dragon',rng:T[1]==='eye'||T[1]==='dragon'?7:(boss?2.2:1.5),aggro:false};
   G.mons.push(m);return m}
 
 /* ===================== VFX / POPUPS ===================== */
@@ -149,24 +149,24 @@ function popDmg(x,y,v,col,big){addPop(x,y,fmt(v),col,big)}
 function hitMon(m,mult,o){o=o||{};if(m.dead)return 0;const D=PL.D,cl=CLASSES[PL.cls];const mag=o.mag!==undefined?o.mag:cl.mag;
   if(!mag&&!o.sure&&Math.random()*100>hitChanceVsMon(m)){addPop(m.x,m.y,'MISS','#aaa');return 0}
   let base=mag?rnd(D.matkMin,D.matkMax):rnd(D.atkMin,D.atkMax);let d=base*mult/100;if(o.skill)d*=1+D.skillP/100;
-  let crit=false;if(!mag&&(o.forceCrit||Math.random()*100<D.crit)){crit=true;d*=D.critD}
+  let crit=false;if(!mag&&(o.forceCrit||Math.random()*100<D.crit)){crit=true;d*=D.critD}if(D.fire)d*=1+D.fire/100;
   const mdef=m.def*0.5;d*=400/(400+mdef);d=Math.max(1,Math.round(d*rnd(0.95,1.05)));
-  damageMon(m,d,crit,o);return d}
+  damageMon(m,d,crit,o);if(D.fire&&!m.dead&&Math.random()<0.4)m.st.dots.push({t:3,dps:Math.max(1,d*0.25),c:'#ff8a3a'});return d}
 function damageMon(m,d,crit,o){m.hp-=d;m.aggro=true;m.hitP=true;m.flash=0.12;popDmg(m.x,m.y,d,crit?'#ffdd33':'#ffffff',crit?1.5:1);sfx(crit?'crit':'hit');
   if(PL.D.ls&&!(o&&o.noLs)){PL.hp=Math.min(PL.D.mhp,PL.hp+d*PL.D.ls/100)}
   if(o&&o.eff){const e=o.eff;if(e==='stun'||e==='freeze'){m.st.stun=Math.max(m.st.stun,(o.effd||1)*(m.boss?0.4:1));if(e==='freeze')m.frozen=m.st.stun}else if(e==='slow')m.st.slow=Math.max(m.st.slow,o.effd||2);
     else m.st.dots.push({t:o.effd||4,dps:Math.max(1,d*0.35),c:e==='burn'?'#ff8a3a':e==='poison'?'#8ae03a':'#ff5a6a'})}
   if(o&&o.kb&&!m.boss){const a=Math.atan2(m.y-o.ky,m.x-o.kx);m.kbx=Math.cos(a)*o.kb*6;m.kby=Math.sin(a)*o.kb*6}
   if(m.hp<=0)killMon(m)}
-function killMon(m){if(m.dead)return;m.dead=true;m.dt=0;m.hp=0;G.respawn.push({t:m.boss?90:rnd(7,13),ti:m.ti});
+function killMon(m){if(m.dead)return;m.dead=true;m.dt=0;m.hp=0;if(!m.minion)G.respawn.push({t:m.boss?90:rnd(7,13),ti:m.ti});if(m.hitP)questKill(m);
   if(G.target===m)G.target=null;
   if(m.hitP){let ex=mexpOf(m.lv)*G.rate*(m.boss?10:1);if(m.lv<PL.lv-25)ex*=0.35;if(PL.lv>=MAXLV)ex=0;addExp(ex);PL.kills++;addPop(m.x,m.y-0.4,'+'+fmt(ex)+' EXP','#9fe0ff')}
   const L=m.lv;const dx=G.dropX;const spot=()=>[m.x+rnd(-0.8,0.8),m.y+rnd(-0.8,0.8)];
   const z=Math.round((3+Math.pow(L,1.25)*rnd(0.6,1.4))*(m.boss?8:1));let [x,y]=spot();G.loots.push({x,y,zeny:z,t:0});
   const nEq=m.boss?ri(3,5):(Math.random()<0.13*dx?1:0);for(let i=0;i<nEq;i++){const r=pickRarity(m.boss?2.5:0);const it=mkItem(pick(SLOTS),L+ri(-2,2),r);[x,y]=spot();G.loots.push({x,y,item:it,t:0})}
   if(Math.random()<0.06*dx*(m.boss?5:1)){[x,y]=spot();G.loots.push({x,y,item:mkMat('stone',m.boss?ri(2,5):1),t:0})}
-  if(Math.random()<0.16*dx){[x,y]=spot();G.loots.push({x,y,item:mkPot('hp',clamp(Math.floor(L/70),0,4),ri(1,3)),t:0})}
-  if(Math.random()<0.08*dx){[x,y]=spot();G.loots.push({x,y,item:mkPot('sp',clamp(Math.floor(L/70),0,4),ri(1,2)),t:0})}
+  if(Math.random()<0.16*dx){[x,y]=spot();G.loots.push({x,y,item:mkPot('hp',potTier(L),ri(1,3)),t:0})}
+  if(Math.random()<0.08*dx){[x,y]=spot();G.loots.push({x,y,item:mkPot('sp',potTier(L),ri(1,2)),t:0})}
   if(Math.random()<(m.boss?0.25:0.004)*dx){[x,y]=spot();G.loots.push({x,y,item:mkMat('bless',1),t:0})}
   if(m.boss)addChat('sys','',`⚔ ${m.name} Lv${m.lv} ถูกสังหาร!`,'#ff9a2e')}
 function enemiesIn(x,y,r){const o=[];for(const m of G.mons)if(!m.dead&&Math.hypot(m.x-x,m.y-y)<=r+0.5)o.push(m);return o}
@@ -177,7 +177,7 @@ function dmgPlayer(m,atk,src){
   if(Math.random()*100<D.block){addPop(E.x,E.y,'BLOCK','#9fe0ff');return}
   let d=atk*rnd(0.9,1.1);const df=D.def;d*=1-df/(df+50+m.lv*6);d*=1-D.dmgRed/100;d=Math.max(1,Math.round(d));
   PL.hp-=d;E.flash=0.12;popDmg(E.x,E.y,d,'#ff6a6a');G.shake=Math.max(G.shake,0.15);
-  if(PL.hp<=0){PL.hp=0;E.dead=true;E.dt=0;G.dead=4;G.auto=false;G.target=null;addChat('sys','','☠ คุณตายแล้ว กำลังกลับเมือง...','#ff6a6a')}}
+  if(PL.hp<=0){PL.hp=0;E.dead=true;E.dt=0;G.dead=4;G.auto=false;G.target=null;const loss=PL.lv>=MAXLV?0:Math.floor(expNeed(PL.lv)*0.06);PL.exp=Math.max(0,PL.exp-loss);const zl=Math.floor(PL.zeny*0.02);PL.zeny-=zl;addChat('sys','',`☠ คุณตายแล้ว เสีย EXP ${fmt(loss)} และ ${fmt(zl)}z — กำลังกลับเมือง...`,'#ff6a6a')}}
 
 /* ---- skill execution ---- */
 const skPct=(sk,lv)=>sk.pct+sk.ppl*(lv-1);
@@ -228,8 +228,8 @@ function execSkill(sk,lv,pct,o,ax,ay,tgt){
      E.x=tx;E.y=ty;if(sk.bf){PL.buffs.push({id:sk.id,t:sk.bfd||3,mods:Object.fromEntries(Object.entries(sk.bf).map(([k,v])=>[k,v*lv]))});derive()}
      if(sk.rad>0){skVfxAt(sk,tx+ (back?0:ux*0.5),ty+(back?0:uy*0.5),sk.rad);for(const m of enemiesIn(tx,ty,sk.rad)){o.kx=tx;o.ky=ty;hurt(m)}if(sk.shake)G.shake=0.3}
      else if(sk.shotAfter){const m=tgt&&!tgt.dead?tgt:nearestMon(px,py,10);if(m){hurt(m);impactAt(null,m.x,m.y)}}
-     if(sk.nodmg){}break}
-   case 'buff':{const mods={};for(const k in sk.bf)mods[k]=sk.bf[k]*lv;PL.buffs=PL.buffs.filter(b=>b.id!==sk.id);PL.buffs.push({id:sk.id,t:sk.dur,mods,name:sk.name});derive();addVfx({sh:skillVfx(sk),x:px,y:py,w:84,dur:0.9,follow:E});addChat('sys','',`✨ ${sk.name} ทำงาน ${sk.dur} วิ`,'#ffe27a');break}
+     if(sk.nodmg){PL.buffs.push({id:'roll_inv',t:0.6,mods:{inv:1},name:'หลบ'})}break}
+   case 'buff':{const mods={};for(const k in sk.bf)mods[k]=sk.bf[k]*lv;PL.buffs=PL.buffs.filter(b=>b.id!==sk.id);PL.buffs.push({id:sk.id,t:sk.dur,mods,name:sk.name});if(sk.invD)PL.buffs.push({id:sk.id+'_inv',t:sk.invD,mods:{inv:1},name:'อมตะ'});derive();addVfx({sh:skillVfx(sk),x:px,y:py,w:84,dur:0.9,follow:E});addChat('sys','',`✨ ${sk.name} ทำงาน ${sk.dur} วิ`,'#ffe27a');break}
    case 'heal':{const h=PL.D.mhp*pct/100;PL.hp=Math.min(PL.D.mhp,PL.hp+h);addPop(px,py,'+'+fmt(h),'#7aff9a');addVfx({sh:skillVfx(sk),x:px,y:py,w:84,dur:0.8,follow:E});break}
    case 'proj':{const n=sk.cnt||1;const base=Math.atan2(uy,ux);
      for(let i=0;i<n;i++){const a=base+(n>1?(i/(n-1)-0.5)*(sk.spread||0.3)*(sk.homing?2:1):0);
@@ -274,6 +274,7 @@ function update(dt){
   // scheduled
   for(let i=G.sched.length-1;i>=0;i--){const s=G.sched[i];s.t-=dt;if(s.t<=0){G.sched.splice(i,1);s.fn()}}
   for(let i=G.areas.length-1;i>=0;i--){const a=G.areas[i];a.left-=dt;a.acc+=dt;if(a.acc>=a.tick){a.acc-=a.tick;for(const m of enemiesIn(a.x,a.y,a.r))a.fn(m)}if(a.left<=0)G.areas.splice(i,1)}
+  for(let i=G.tele.length-1;i>=0;i--){const t=G.tele[i];t.t-=dt;if(t.t<=0){G.tele.splice(i,1);t.fn()}}
   updateProj(dt);updateMons(dt);updateBots(dt);
   for(const n of G.npcs)n.t+=dt;
   for(let i=G.vfx.length-1;i>=0;i--){const v=G.vfx[i];v.t+=dt;if(v.t>=v.dur)G.vfx.splice(i,1)}
@@ -296,6 +297,9 @@ function playerAI(dt){
   if(E.act){E.act.t+=dt;if(!E.act.fired&&E.act.t>=E.act.dur*0.5){E.act.fired=true;E.act.fn()}if(E.act.t>=E.act.dur)E.act=null;return}
   // auto potions
   if(G.auto||true){if(P.hp<D.mhp*G.autoCfg.hp/100)usePotion('hp');if(P.sp<D.msp*G.autoCfg.sp/100&&CLASSES[P.cls].mag)usePotion('sp')}
+  if(E.kiteCd>0)E.kiteCd-=dt;
+  if(G.auto){G.buyT=(G.buyT||0)-dt;if(G.buyT<=0){G.buyT=5;autoBuy()}}
+  if(E.kiteT>0){E.kiteT-=dt;const kt=G.target;if(kt&&!kt.dead){const a=Math.atan2(E.y-kt.y,E.x-kt.x);setDir(E,Math.cos(a),Math.sin(a));slideMove(E,Math.cos(a)*D.ms*dt,Math.sin(a)*D.ms*dt);E.moving=true;return}E.kiteT=0}
   let mx=0,my=0;if(K.w||K.arrowup){mx-=1;my-=1}if(K.s||K.arrowdown){mx+=1;my+=1}if(K.a||K.arrowleft){mx-=1;my+=1}if(K.d||K.arrowright){mx+=1;my-=1}
   if(mx||my){G.auto=false;G.target=null;G.path=null;G.queued=null;const l=Math.hypot(mx,my);setDir(E,mx,my);slideMove(E,mx/l*D.ms*dt,my/l*D.ms*dt);E.moving=true;return}
   if(G.zone.safe){if(G.path)followPath(dt);return}
@@ -308,6 +312,7 @@ function playerAI(dt){
     else{G.wander=G.wander||{t:0};G.wander.t-=dt;if(G.wander.t<=0||!G.wander.p){G.wander.p=randSpot(E.x,E.y,8);G.wander.t=3}navStep(E,G.wander.p[0],G.wander.p[1],dt,D.ms,0.6);return}}
   if(tgt){
     const dist=Math.hypot(tgt.x-E.x,tgt.y-E.y);const cl=CLASSES[P.cls];
+    if(G.auto&&P.cls!=='sword'&&dist<2.1&&!(E.kiteCd>0)&&!(tgt.st.stun>0)){E.kiteT=0.5;E.kiteCd=3.5}
     // pick skill
     let use=null;
     if(G.queued!=null){const sk=SKI[P.cls+':'+G.queued];if(sk&&skLv(sk.id)){use=sk}G.queued=null}
@@ -353,6 +358,8 @@ function updateMons(dt){
     if(!E.dead&&dP<(m.boss?9:6.5)&&!G.zone.safe||m.aggro&&dP<18&&!E.dead){m.state='chase'}
     else if(m.state==='chase'&&(dP>20||E.dead||Math.hypot(m.sx-m.x,m.sy-m.y)>22)){m.state='return';m.aggro=false}
     if(m.state==='chase'){
+      if(m.boss&&!E.dead){m.bossT-=dt;if(m.bossT<=0)bossSkill(m)}
+      if(m.act)continue;
       if(dP<=m.rng){faceTo(m,E.x,E.y);if(m.atkCd<=0){m.atkCd=m.boss?1.3:1.5;const atk=m.atk;m.act={t:0,dur:0.5,fired:false,fn:()=>{if(m.dead)return;
           if(m.ranged){const a=Math.atan2(E.y-m.y,E.x-m.x);G.proj.push({x:m.x,y:m.y,vx:Math.cos(a)*9,vy:Math.sin(a)*9,life:1.2,from:'m',m,atk,hit:new Set(),sh:vfxSheet('orb','#ffffff','#ff9a9a',m.arch==='dragon'?'#ff4a1a':'#a050ff'),sc:m.boss?1.2:0.8})}
           else if(Math.hypot(E.x-m.x,E.y-m.y)<m.rng+0.7)dmgPlayer(m,atk)}}}}
@@ -375,7 +382,7 @@ function updateBots(dt){
     else if(b.cd<=0){b.cd=1.1;faceTo(b,t.x,t.y);const fl=Math.random()<0.2;b.act={t:0,dur:0.4,anim:b.cls==='sword'?'attack':(fl?'cast':'attack'),fired:false,fn:()=>{if(t.dead)return;const dm=Math.round((10+b.lv*b.lv*0.35)*rnd(0.8,1.2));t.hp-=dm;t.aggro=false;addPop(t.x,t.y,fmt(dm),'#b8c8ff');
         const f=b.cls==='mage'?['burst','#fff','#9fe0ff','#3a80ff']:b.cls==='archer'?['impact','#fff','#e8d29a','#c08030']:['slash','#fff','#cfe4ff','#6a9aff'];
         addVfx({sh:vfxSheet(f[0],f[1],f[2],f[3]),x:t.x,y:t.y,w:56,dur:0.4,z:14});if(t.hp<=0)killMonNoReward(t)}}}}}
-function killMonNoReward(m){if(m.dead)return;m.dead=true;m.dt=0;m.hp=0;G.respawn.push({t:m.boss?90:rnd(7,13),ti:m.ti});if(G.target===m)G.target=null;
+function killMonNoReward(m){if(m.dead)return;m.dead=true;m.dt=0;m.hp=0;if(!m.minion)G.respawn.push({t:m.boss?90:rnd(7,13),ti:m.ti});if(G.target===m)G.target=null;
   if(Math.random()<0.5){G.loots.push({x:m.x,y:m.y,zeny:Math.round(3+Math.pow(m.lv,1.25)),t:0})}}
 
 /* ===================== RENDER ===================== */
@@ -405,6 +412,7 @@ function render(){
     if(t===3){img=T.g[0]}
     cx.drawImage(img,Math.round(sx),Math.round(sy));
     if(t===3){objs.push({d:y+1,fn:()=>{const o=T.o[(x*3+y*5)%3];const [ox,oy]=proj(x+0.5,y+1);cx.drawImage(o,Math.round(ox-32),Math.round(oy-88+6))}})}}
+  for(const t of G.tele){const [sx,sy]=proj(t.x,t.y);const u=1-t.t/t.tot,R=t.r*TS;cx.fillStyle=`rgba(255,40,30,${0.12+0.18*u})`;cx.beginPath();cx.arc(sx,sy,R,0,7);cx.fill();cx.strokeStyle='#ff4a3a';cx.lineWidth=2;cx.beginPath();cx.arc(sx,sy,R,0,7);cx.stroke();cx.fillStyle=`rgba(255,80,40,${0.3+0.3*u})`;cx.beginPath();cx.arc(sx,sy,R*u,0,7);cx.fill()}
   // loot
   for(const l of G.loots){objs.push({d:l.y,fn:()=>{const [sx,sy]=proj(l.x,l.y);const bob=Math.sin(G.t*4+l.x)*2;
     if(l.zeny){cx.fillStyle='#ffd24a';cx.beginPath();cx.ellipse(sx,sy-6+bob,5,4,0,0,7);cx.fill();cx.strokeStyle='#8a5a10';cx.stroke()}
@@ -440,3 +448,34 @@ function drawVfx(v){let wx=v.x,wy=v.y;if(v.follow){wx=v.follow.x;wy=v.follow.y}c
   else if(v.ground){const w=v.w;cx.drawImage(v.sh.canvas,f*64,0,64,64,Math.round(sx-w/2),Math.round(sy-w/2),w,w)}
   else{const w=v.w;cx.translate(sx,sy-(v.z||0));if(v.rot)cx.rotate(v.rot);if(v.anchorBottom)cx.drawImage(v.sh.canvas,f*64,0,64,64,-w/2,-w*0.82,w,w);else cx.drawImage(v.sh.canvas,f*64,0,64,64,-w/2,-w/2-(v.follow?w*0.15:0),w,w)}
   cx.restore()}
+
+/* ---------- boss patterns ---------- */
+function bossSkill(m){
+  if(!m.enr&&m.hp<m.mhp*0.5){m.enr=true;m.spd*=1.3;addChat('sys','',`🔥 ${m.name} เข้าสู่โหมดคลั่ง!`,'#ff6a4a')}
+  m.bossT=m.enr?4:6.5;const r=Math.random();
+  const minions=G.mons.filter(x=>x.minion&&!x.dead).length;
+  let kind=m.enr&&minions<4&&r<0.3?'summon':(m.ranged||m.enr)&&r<0.65?'fan':'slam';
+  faceTo(m,E.x,E.y);
+  if(kind==='slam'){const tx=E.x,ty=E.y,R=3.2;addPop(m.x,m.y-0.5,'⚠ SLAM','#ff6a4a',1.4);
+    G.tele.push({x:tx,y:ty,r:R,t:1.3,tot:1.3,fn:()=>{addVfx({sh:vfxSheet('burst','#ffffff','#ff9a4a','#c01000'),x:tx,y:ty,w:R*88,ground:true,dur:0.5});G.shake=0.4;if(!E.dead&&Math.hypot(E.x-tx,E.y-ty)<R)dmgPlayer(m,m.atk*1.8)}});
+    m.act={t:0,dur:0.9,fired:false,fn:()=>{}}}
+  else if(kind==='fan'){addPop(m.x,m.y-0.5,'⚠ FAN','#ffb04a',1.4);
+    m.act={t:0,dur:0.8,fired:false,fn:()=>{const base=Math.atan2(E.y-m.y,E.x-m.x);for(let i=0;i<7;i++){const a=base+(i-3)*0.22;G.proj.push({x:m.x,y:m.y,vx:Math.cos(a)*8,vy:Math.sin(a)*8,life:1.6,from:'m',m,atk:m.atk*0.7,hit:new Set(),sh:vfxSheet('orb','#ffffff','#ffb09a','#e03010'),sc:1})}}}}
+  else{addPop(m.x,m.y-0.5,'⚠ SUMMON','#c08aff',1.4);
+    m.act={t:0,dur:0.9,fired:false,fn:()=>{for(let i=0;i<2;i++){const mm=spawnMon(0,[m.x+(i?2:-2),m.y+1.5]);mm.minion=true;mm.aggro=true;mm.state='chase'}}}}}
+/* ---------- quests ---------- */
+function questCur(zid){PL.q=PL.q||{};return PL.q[zid]||(PL.q[zid]={i:0,p:0,claim:false})}
+function questInfo(zid,i){const Z=ZONES[zid],n=Z.mons.length,boss=i===n-1;const need=boss?1:10+i*5;const lv=Math.round(lerp(Z.lv[0],Z.lv[1],i/Math.max(1,n-1)));
+  return {name:Z.mons[i][0],need,lv,boss,exp:Math.round(mexpOf(lv)*need*2*G.rate),zeny:Math.round(need*Math.pow(lv,1.3)*3),stone:1+i}}
+function questKill(m){if(G.zone.id===0)return;const q=questCur(G.zone.id);const n=G.zone.mons.length;if(q.i>=n||q.claim||m.minion)return;if(m.ti!==q.i)return;const info=questInfo(G.zone.id,q.i);q.p++;
+  if(q.p>=info.need){q.claim=true;addChat('sys','',`📜 ภารกิจ "ล่า ${info.name}" สำเร็จ — กด J รับรางวัล`,'#ffe27a')}}
+function claimQuest(zid){const q=questCur(zid);const n=ZONES[zid].mons.length;if(!q.claim||q.i>=n)return false;const info=questInfo(zid,q.i);
+  addExp(info.exp);PL.zeny+=info.zeny;giveItem(mkMat('stone',info.stone));let extra='';
+  if(info.boss){const it=mkItem(pick(SLOTS),info.lv,ri(3,4),PL.cls);giveItem(it);giveItem(mkMat('bless',2));extra=` + [${RAR[it.rar].n}] ${itemName(it)} + Blessed Scroll ×2`}
+  addChat('sys','',`🎁 รับรางวัลภารกิจ: ${fmt(info.exp)} EXP, ${fmt(info.zeny)}z, Refine Stone ×${info.stone}${extra}`,'#7aff9a');q.i++;q.p=0;q.claim=false;sfx('ok');return true}
+function autoBuy(){const P=PL;const cnt=k=>P.inv.filter(x=>x.k==='pot'&&x.kind===k).reduce((a,b)=>a+b.qty,0);
+  const tier=potTier(P.lv);
+  for(const k of (CLASSES[P.cls].mag?['hp','sp']:['hp'])){if(cnt(k)<(k==='hp'?10:5)){const pr=Math.round(POTS[tier].price*(k==='sp'?1.2:1));const n=Math.min(30,Math.floor(P.zeny*0.5/pr));
+      if(n>=5&&giveItem(mkPot(k,tier,n))){P.zeny-=pr*n;addChat('sys','',`🛒 ออโต้ซื้อ ${POTS[tier].n} ${k.toUpperCase()} Potion ×${n} (-${fmt(pr*n)}z)`,'#9fe0ff')}}}}
+
+function potTier(lv){return lv>=300?4:lv>=220?3:lv>=130?2:lv>=45?1:0}

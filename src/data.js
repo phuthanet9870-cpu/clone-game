@@ -53,7 +53,7 @@ A(c,'phantom','Phantom Blades','ปล่อยคลื่นดาบ 3 ทิ
 PS(c,'lifedrain','Life Drain','ดูดเลือด +0.5%/เลเวล',{lifesteal:0.5},{max:10,rq:90,pre:[['berserk',5]]});
 PS(c,'fortitude','Fortitude','Max HP +3%/เลเวล',{hpP:3},{max:10,rq:100,pre:[['gstance',6]]});
 A(c,'leap','Leap Slam','กระโดดฟาดระเบิด 8 ช่อง',{max:12,rq:110,pre:[['dash',8],['magnum',6]],k:'dash',rng:8,rad:3.2,cd:12,sp:42,pct:440,ppl:32,fx:fx('burst','#ffffff','#ffcf70','#ff7a00')});
-A(c,'flameblade','Flame Blade','บัฟพลังเปลวเพลิง สกิลแรงขึ้น',{max:10,rq:120,pre:[['magnum',8]],k:'buff',cd:45,sp:40,dur:30,bf:{atkP:5,skillP:3},fx:fx('aura','#fff0b0','#ff9a2a','#e03000')});
+A(c,'flameblade','Flame Blade','ดาบเพลิง: ทุกครั้งที่โจมตีมีดาเมจไฟเพิ่ม และ 40% ติดเผาไหม้',{max:10,rq:120,pre:[['magnum',8]],k:'buff',cd:45,sp:40,dur:30,bf:{atkP:5,skillP:3,fire:1.5},fx:fx('aura','#fff0b0','#ff9a2a','#e03000')});
 A(c,'shockwave','Shockwave','คลื่นกระแทกพุ่งไกล 10 ช่อง',{max:10,rq:130,pre:[['quake',6]],k:'proj',cnt:1,rng:10,spd:13,cd:9,sp:38,pct:420,ppl:30,pierce:true,big:1.6,pj:fx('blade','#fff6d0','#ffb040','#ff6a00'),fx:fx('impact','#fff6d0','#ffb040','#ff6a00')});
 PS(c,'undying','Undying Will','ลดดาเมจที่ได้รับ 1.2%/เลเวล',{dmgRed:1.2},{max:10,rq:140,pre:[['fortitude',7]]});
 PS(c,'blademastery','Blade Mastery','Crit +0.8% / Crit DMG +2%',{crit:0.8,critD:2},{max:10,rq:150,pre:[['swmastery',6]]});
@@ -63,7 +63,7 @@ A(c,'titan','Titan Strike','ฟาดเดี่ยวสุดแรง',{max:
 A(c,'bloodlust','Bloodlust','บัฟดูดเลือด + ATK',{max:10,rq:210,pre:[['lifedrain',6]],k:'buff',cd:60,sp:50,dur:30,bf:{atkP:4,lifesteal:0.8,aspd:2},fx:fx('aura','#ffc0c0','#e02040','#700018')});
 A(c,'dragon','Dragon Slash','ลำแสงมังกรฟันยาว 11 ช่อง',{max:14,rq:250,pre:[['swordaura',8]],k:'line',rng:11,width:2,cd:30,sp:150,pct:1600,ppl:110,shake:1,fx:fx('beam','#ffffff','#ffcf4a','#ff3a00')});
 A(c,'judgement','Judgement Blades','ฝนดาบสวรรค์ตกลงบนพื้นที่',{max:14,rq:280,pre:[['titan',8]],k:'rain',rng:7,rad:4,dur:4,tick:0.25,cd:40,sp:210,pct:380,ppl:27,fx:fx('pillar','#ffffff','#ffe27a','#ff9a00')});
-A(c,'divine','Divine Armor','เกราะศักดิ์สิทธิ์ ลดดาเมจมหาศาล 12 วิ',{max:10,rq:300,pre:[['undying',7]],k:'buff',cd:90,sp:160,dur:12,bf:{defP:20,dmgRed:2.5},fx:fx('aura','#ffffff','#fff0a0','#e8c040')});
+A(c,'divine','Divine Armor','เกราะศักดิ์สิทธิ์ อมตะ 3 วิ แล้วลดดาเมจมหาศาลต่อจนครบ 12 วิ',{max:10,rq:300,pre:[['undying',7]],k:'buff',cd:90,sp:160,dur:12,invD:3,bf:{defP:20,dmgRed:2.5},fx:fx('aura','#ffffff','#fff0a0','#e8c040')});
 A(c,'worldbreak','Worldbreaker','ทำลายพื้นที่ใหญ่ สตัน 1.5 วิ',{max:15,rq:320,pre:[['dragon',8],['judgement',8]],k:'aoe',rng:8,rad:6.5,cd:60,sp:330,pct:3200,ppl:215,eff:'stun',effd:1.5,shake:2,fx:fx('burst','#ffffff','#ff9a4a','#a01000')});
 })();
 
@@ -84,7 +84,7 @@ A(c,'venom','Venom Shot','ธนูพิษ ติดพิษต่อเน�
 A(c,'icearrow','Ice Arrow','ธนูน้ำแข็ง ชะลอเป้าหมาย',{max:10,rq:60,pre:[['firearrow',5]],k:'proj',cnt:1,rng:10,spd:16,cd:5,sp:18,pct:250,ppl:18,eff:'slow',effd:3,expl:1.4,pj:fx('shard','#ffffff','#a0e8ff','#3a90e0'),fx:fx('burst','#ffffff','#a0e8ff','#3a90e0')});
 A(c,'huntermark','Hunter Mark','บัฟ ATK + HIT 25 วิ',{max:10,rq:70,pre:[['swiftstep',8]],k:'buff',cd:40,sp:28,dur:25,bf:{atkP:5,hit:5},fx:fx('aura','#fff0c0','#ffd24a','#c08000')});
 A(c,'multishot','Multi Shot','ยิงกระจาย 5 ดอก',{max:10,rq:80,pre:[['arrowrain',5]],k:'proj',cnt:5,spread:0.22,rng:10,spd:17,cd:8,sp:30,pct:140,ppl:10,pj:fx('arrow','#ffffff','#e8d29a','#8a5a2b'),fx:fx('impact','#ffffff','#ffe9a0','#c08030')});
-A(c,'rolling','Rolling Dodge','ม้วนตัวหลบ 6 ช่อง FLEE พุ่ง',{max:10,rq:90,pre:[['backstep',8]],k:'dash',rng:6,rad:0,cd:8,sp:12,bf:{flee:20},bfd:3,nodmg:true,fx:fx('aura','#ffffff','#c0e0ff','#6090ff')});
+A(c,'rolling','Rolling Dodge','ม้วนตัว 6 ช่อง อมตะ 0.6 วิ และ FLEE พุ่ง 3 วิ',{max:10,rq:90,pre:[['backstep',8]],k:'dash',rng:6,rad:0,cd:8,sp:12,bf:{flee:20},bfd:3,nodmg:true,fx:fx('aura','#ffffff','#c0e0ff','#6090ff')});
 A(c,'snipe','Snipe','ยิงซุ่มสไนเปอร์ ไกล 13 ช่อง',{max:10,rq:90,pre:[['piercing',8]],k:'proj',cnt:1,rng:13,spd:26,cd:12,sp:50,pct:750,ppl:52,pierce:true,forceCrit:true,pj:fx('arrow','#ffffff','#ff8a8a','#c00000'),fx:fx('impact','#ffffff','#ff8a8a','#c00000')});
 A(c,'chainarrow','Lightning Arrow','ธนูสายฟ้า กระโดดข้าม 4 เป้า',{max:10,rq:100,pre:[['icearrow',6]],k:'chain',bounces:4,rng:10,crng:5,cd:9,sp:36,pct:330,ppl:24,fx:fx('zap','#ffffff','#fff08a','#3aa0ff')});
 PS(c,'windwalk','Wind Walker','ความเร็วเดิน +2.5%/เลเวล',{ms:2.5},{max:10,rq:100,pre:[['focus',6],['swiftstep',5]]});

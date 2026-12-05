@@ -1,65 +1,93 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8"><title>Rune of Eldia — Top-Down Pixel MMORPG/ARPG</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:#07050d;color:#e8e4f4;font:12px/1.35 Tahoma,'Sarabun',system-ui,sans-serif;overflow:hidden;user-select:none}
+:root{--gold:linear-gradient(135deg,#f6dc94,#b8863a 32%,#fff0b8 50%,#8a5a22 72%,#e8c274);--ink:#f4e6c0;--panel:#150f1d}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#07050d;color:#e8e0f4;font:12px/1.4 'Sarabun',Tahoma,system-ui,sans-serif;overflow:hidden;user-select:none}
 #cv{position:absolute;image-rendering:pixelated;image-rendering:crisp-edges;background:#0c0914}
-#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2a1f4a,#0a0714);gap:10px;overflow:auto;padding:10px}
-#title h1{margin:0;font-size:38px;letter-spacing:3px;color:#ffe27a;text-shadow:0 3px 0 #7a4a10,0 0 24px #ff9a2a}
-#title small.sub{color:#a89cc8}
+#title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#35235e,#0a0714);gap:10px;overflow:auto;padding:10px}
+#title h1{margin:0;font:700 44px Cinzel,serif;letter-spacing:8px;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #3a1a08) drop-shadow(0 0 22px #ff9a2a88)}
+#title small.sub{color:#b0a4d0}
 #cards{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
-.card{width:190px;padding:10px;background:#1a1430;border:2px solid #443c58;border-radius:8px;text-align:center;cursor:pointer}
-.card.sel{border-color:#ffe27a;box-shadow:0 0 18px #ffb03a66}.card canvas{image-rendering:pixelated;width:128px;height:128px}.card b{display:block;font-size:16px}.card p{margin:4px 0 0;color:#b8aed4;font-size:11px}
-button{background:#2c2446;color:#e8e4f4;border:1px solid #5a4e80;border-radius:4px;padding:3px 8px;cursor:pointer;font:inherit}button:hover:not(:disabled){background:#463a72}button:disabled{opacity:.4;cursor:default}button.on{background:#6a4a10;border-color:#ffe27a}
-#title button.go{font-size:16px;padding:8px 24px;background:#7a4a10;border-color:#ffe27a}
-#title input{padding:6px;background:#120d22;border:1px solid #5a4e80;color:#fff;border-radius:4px;text-align:center}
+.card{width:190px;padding:10px;background:linear-gradient(#1e1632,#120c1e);border:2px solid #4a3a5a;border-radius:8px;text-align:center;cursor:pointer}
+.card.sel{border-color:#f0d080;box-shadow:0 0 22px #ffb03a66}.card canvas{image-rendering:pixelated;width:128px;height:128px}.card b{display:block;font-size:16px}.card p{margin:4px 0 0;color:#b8aed4;font-size:11px}
+button{background:linear-gradient(#4a3a6e,#2a2044);color:var(--ink);border:1px solid #b8883e;border-radius:4px;padding:3px 9px;cursor:pointer;font:inherit;text-shadow:0 1px 0 #000}button:hover:not(:disabled){background:linear-gradient(#6a52a0,#3a2c60);border-color:#f0d080}button:disabled{opacity:.4;cursor:default}button.on{background:linear-gradient(#8a5a14,#5a3a0a);border-color:#ffe27a}
+#title button.go{font-size:16px;padding:8px 24px;background:linear-gradient(#9a6a1a,#5a3a0a);border-color:#ffe27a}
+#title input{padding:6px;background:#120d22;border:1px solid #b8883e;color:#fff;border-radius:4px;text-align:center}
 #game{display:none}#ui{position:absolute;inset:0;pointer-events:none}#ui>*{pointer-events:auto}
-.win{position:absolute;background:rgba(18,13,32,.96);border:2px solid #5a4e80;border-radius:6px;display:none;max-height:86vh;box-shadow:0 6px 24px #000a}
-.wh{display:flex;justify-content:space-between;align-items:center;background:#2c2446;padding:4px 8px;cursor:move;font-weight:bold;color:#ffe27a}.wb{padding:8px;overflow:auto;max-height:calc(86vh - 30px)}
-.slot{width:40px;height:40px;background:#1b1626;border:2px solid #443c58;position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.slot.sel{outline:2px solid #ffe27a}
-.slot i.q{position:absolute;right:1px;bottom:0;font-size:10px;font-style:normal;color:#fff;text-shadow:0 0 2px #000}.slot i.rf{position:absolute;left:1px;top:0;font-size:10px;font-style:normal;color:#9fe0ff;text-shadow:0 0 2px #000}.sl{color:#6a5e88;font-size:10px}
-.igrid{display:grid;grid-template-columns:repeat(10,40px);gap:2px;margin-top:4px}.eqrow{display:flex;gap:4px}
-table.st{width:100%}table.st td{padding:2px 6px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;margin-top:6px;color:#cfc8e8}.note{color:#9a90b8;font-size:11px;margin-top:6px}
-.skd{margin-top:6px;padding:6px;background:#1b1626;border:1px solid #443c58}.node{position:absolute;width:54px;height:54px;border:2px solid #5a4e80;background:#1b1626;cursor:pointer;padding:3px}.node.locked{opacity:.45}.node.can{border-color:#7aff9a;box-shadow:0 0 8px #7aff9a88}.node.maxed{border-color:#ffe27a}.node.sel{outline:2px solid #fff}
+/* ---------- ornate windows ---------- */
+.win{position:absolute;display:none;max-height:88vh;border:5px solid transparent;border-radius:8px;background:linear-gradient(#1c1527,#110b19) padding-box,var(--gold) border-box;box-shadow:0 10px 36px #000d,inset 0 0 0 2px #2a1c10,inset 0 0 50px #000a}
+.win::before,.win::after{content:'';position:absolute;width:15px;height:15px;background:var(--gold);transform:rotate(45deg);bottom:-11px;border:1px solid #3a2208;z-index:2}.win::before{left:-11px}.win::after{right:-11px}
+.wh{position:relative;display:flex;justify-content:center;align-items:center;background:linear-gradient(#8a44e0,#5a22a8 55%,#3c1478);padding:6px 34px;cursor:move;font:700 14px Cinzel,serif;letter-spacing:7px;color:#fff;text-transform:uppercase;text-shadow:0 0 8px #d0a0ff,0 2px 0 #2a0a5a;border-bottom:2px solid #d8aa55;margin:-1px -1px 0;border-radius:3px 3px 0 0}
+.wh::before{content:'';position:absolute;left:50%;top:-14px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,#c890ff,#6a2ac0);border:2px solid #f0d080;z-index:3}
+.wh button{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;padding:0;background:none;border:0;color:#f6dc94;font-size:15px;letter-spacing:0}.wb{padding:10px;overflow:auto;max-height:calc(88vh - 40px)}
+.slot{width:42px;height:42px;background:radial-gradient(#2c2238,#0f0a16);border:2px solid #4a3a5a;border-radius:3px;position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 0 8px #000}.slot:hover{filter:brightness(1.25)}.slot.sel{outline:2px solid #ffe27a}
+.slot i.q{position:absolute;right:2px;bottom:0;font-size:10px;font-style:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}.slot i.rf{position:absolute;left:2px;top:0;font-size:10px;font-style:normal;color:#9fe0ff;text-shadow:0 0 2px #000}.slot i.ck{position:absolute;left:1px;top:-2px;font-size:15px;font-style:normal;color:#5aff6a;text-shadow:0 0 3px #000,0 1px 0 #063}.sl{color:#6a5e88;font-size:10px}
+.igrid{display:grid;grid-template-columns:repeat(6,42px);gap:3px;margin-top:6px;justify-content:center}.eqrow{display:flex;gap:4px}
+.tabs{display:flex;gap:2px;border-bottom:2px solid #8a5a22;margin-bottom:6px}.tabs button{flex:1;border-radius:6px 6px 0 0;background:linear-gradient(#2c2240,#1a1228);border-color:#6a4a2a;border-bottom:0}.tabs button.on{background:linear-gradient(#8a44e0,#5a22a8);border-color:#f0d080;color:#fff}
+.banner{background:linear-gradient(90deg,transparent,#6a2ac0 20%,#6a2ac0 80%,transparent);text-align:center;font:700 12px Cinzel,serif;letter-spacing:4px;color:#fff;padding:3px;margin:8px 0 4px;border-top:1px solid #d8aa55;border-bottom:1px solid #d8aa55}
+.gold{display:inline-flex;align-items:center;gap:6px;background:#07040c;border:2px solid #7a5a2a;border-radius:20px;padding:3px 14px;font-weight:700;color:#ffe27a;box-shadow:inset 0 0 8px #000}.coin{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff2a8,#e8a820 55%,#8a5a08);border:1px solid #5a3a08}
+table.st{width:100%}table.st td{padding:2px 6px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;color:#d8d0ea}.grid2 span{border-bottom:1px solid #2a2038;padding:1px 2px}.note{color:#a09ac0;font-size:11px;margin-top:6px}
+.doll{position:relative;width:330px;height:236px;margin:0 auto;background:radial-gradient(ellipse at 50% 60%,#2a2038,transparent 70%)}.doll .slot{position:absolute;width:46px;height:46px}.doll img.pc{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:192px;height:192px;image-rendering:pixelated;opacity:.95;filter:drop-shadow(0 6px 4px #000)}
+.skd{margin-top:6px;padding:7px;background:#0f0a16;border:1px solid #6a4a2a;border-radius:3px}
+.node{position:absolute;width:54px;height:54px;border:2px solid #6a4a8a;background:radial-gradient(#2c2238,#0f0a16);cursor:pointer;padding:3px;border-radius:4px}.node.locked{opacity:.45}.node.can{border-color:#7aff9a;box-shadow:0 0 10px #7aff9a88}.node.maxed{border-color:#ffe27a;box-shadow:0 0 8px #ffe27a66}.node.sel{outline:2px solid #fff}
 .node .lvt{position:absolute;right:0;bottom:-1px;background:#000b;padding:0 3px;font-size:10px;color:#fff}.node .rq{position:absolute;left:0;top:-1px;background:#000b;padding:0 2px;font-size:9px;color:#aaa}.node img{pointer-events:none}
-#tip{position:fixed;display:none;background:#120d22;border:1px solid #ffe27a;padding:6px 8px;max-width:260px;z-index:99;pointer-events:none;font-size:11px;border-radius:4px}
-.mkbar{margin:6px 0;display:flex;gap:3px;flex-wrap:wrap}.mkbar input{background:#120d22;border:1px solid #5a4e80;color:#fff;padding:2px 4px;width:90px}
-.mklist{max-height:380px;overflow:auto}.mkrow{display:flex;gap:6px;align-items:center;padding:2px 4px;border-bottom:1px solid #2c2446}.mkrow:hover{background:#2c2446}
-.wz{display:block;width:100%;margin:3px 0;text-align:left;padding:6px}.wz small{float:right;color:#9a90b8}
-.anvil{display:flex;gap:10px;margin:8px 0;padding:8px;background:#1b1626}.ai{width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:#120d22;border:2px solid #7a4a10}
-@keyframes hit{0%{transform:scale(1)}30%{transform:scale(1.35) rotate(-8deg)}60%{transform:scale(.85) rotate(5deg)}100%{transform:scale(1)}}@keyframes okf{0%{filter:brightness(1)}30%{filter:brightness(3) drop-shadow(0 0 12px #ffe27a)}100%{filter:brightness(1)}}
-.ai.hit{animation:hit .45s}.ai.okf{animation:okf .7s}.refmsg{min-height:18px;margin:4px 0;font-weight:bold}button.big{padding:6px 12px;margin:2px}
-#hud{position:absolute;left:8px;top:8px;width:250px;background:#120d22cc;border:2px solid #5a4e80;border-radius:6px;padding:6px}
-.bar{height:14px;background:#000;margin:3px 0;position:relative;border:1px solid #3a3050}.bar>div{height:100%}.bar>span{position:absolute;inset:0;text-align:center;font-size:10px;line-height:13px;text-shadow:0 0 3px #000}
-#hp{background:#c03040}#sp{background:#3060d0}#xp{background:#c8a020}
-#pts span{display:inline-block;background:#7a4a10;border:1px solid #ffe27a;border-radius:3px;padding:0 5px;margin-right:4px;cursor:pointer;animation:bl 1s infinite alternate}@keyframes bl{to{background:#c8761a}}
-#top{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}#mini{border:2px solid #5a4e80;background:#000;width:144px;height:144px;image-rendering:pixelated}
-#menu{display:flex;gap:2px}#menu button{padding:4px 6px}
-#bar{position:absolute;left:360px;bottom:8px;display:flex;gap:3px}
-.bs{width:48px;height:48px;background:#120d22dd;border:2px solid #5a4e80;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}.bs img{width:44px;height:44px;image-rendering:pixelated}.bs.nosp img{filter:grayscale(1) brightness(.6)}
-.bs .kn{position:absolute;left:1px;top:0;font-size:10px;color:#ffe27a;text-shadow:0 0 2px #000;z-index:2}.bs .cdm{position:absolute;left:0;bottom:0;width:100%;background:#000a;height:0;z-index:1}.bs.pot{margin-left:8px}.bs.pot img{width:32px;height:32px}.bs i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:11px;color:#fff;text-shadow:0 0 2px #000;z-index:2}
-#chat{position:absolute;left:8px;bottom:8px;width:340px;background:#120d22bb;border:2px solid #3a3050;border-radius:6px}#chattabs{display:flex}#chattabs button{flex:1;border-radius:0;font-size:11px}#chattabs button.on{background:#463a72}
-#chatlog{height:130px;overflow:auto;padding:4px 6px;font-size:11px;user-select:text}.cn{color:#9fe0ff}#chatin{width:100%;background:#0a0714;border:0;border-top:1px solid #3a3050;color:#fff;padding:4px 6px;outline:none}
-#autob{position:absolute;left:8px;top:150px;font-weight:bold}#buffs{position:absolute;left:8px;top:180px;display:flex;gap:3px;flex-wrap:wrap;max-width:250px;pointer-events:none!important}#buffs span{background:#463a72;padding:1px 4px;border-radius:3px;font-size:10px}
-#qtrack{position:absolute;left:8px;top:196px;color:#ffe27a;text-shadow:0 0 3px #000;pointer-events:none!important;font-size:11px}
-@media (pointer:coarse){.bs{width:58px;height:58px}.bs img{width:52px;height:52px}#menu button{padding:9px 11px;font-size:15px}.slot{width:46px;height:46px}.igrid{grid-template-columns:repeat(8,46px)}#bar{left:50%;transform:translateX(-50%);bottom:4px}#chat{width:260px}#chatlog{height:70px}}
-#slots{display:flex;gap:6px}#slots button.on{background:#7a4a10;border-color:#ffe27a}#lsnote{color:#ff8a8a;font-size:11px}
-#flash{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#000c;padding:6px 14px;border:1px solid #ffe27a;border-radius:4px;opacity:0;transition:opacity .3s;pointer-events:none!important}
-#dlg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008;z-index:50}#dlg div{background:#1b1626;border:2px solid #ffe27a;padding:14px;display:flex;flex-direction:column;gap:8px}
-.gm h4{margin:8px 0 3px;color:#ffb84a}.gm button{margin:1px}.gm input,.gm select{background:#120d22;border:1px solid #5a4e80;color:#fff;padding:2px}
+#tip{position:fixed;display:none;background:linear-gradient(#1c1527,#0f0a16);border:2px solid #d8aa55;padding:7px 10px;max-width:270px;z-index:99;pointer-events:none;font-size:11px;border-radius:4px;box-shadow:0 4px 14px #000c}
+.mkbar{margin:6px 0;display:flex;gap:3px;flex-wrap:wrap}.mkbar input{background:#0f0a16;border:1px solid #b8883e;color:#fff;padding:2px 4px;width:90px}
+.mklist{max-height:380px;overflow:auto}.mkrow{display:flex;gap:6px;align-items:center;padding:3px 4px;border-bottom:1px solid #2c2240}.mkrow:hover{background:#2c2240}
+.wz{display:block;width:100%;margin:3px 0;text-align:left;padding:7px}.wz small{float:right;color:#b0a4d0}
+/* shop cards */
+.shopw{display:flex;gap:6px}.stabs{display:flex;flex-direction:column;gap:4px}.stabs button{width:64px;height:54px;padding:2px;font-size:10px;clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%);background:linear-gradient(#5a3ca0,#2a1c50);text-align:left;padding-left:6px}.stabs button.on{background:linear-gradient(#a06a1a,#5a3a0a)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1}.pcard{background:linear-gradient(#ecd9a6,#c9a868);border:3px solid #7a6a5a;border-radius:6px;padding:6px;text-align:center;color:#3a2410;box-shadow:inset 0 0 12px #8a6a3a88}.pcard b{display:block;font-size:11px}.pcard .pr{display:flex;justify-content:center;align-items:center;gap:4px;font-weight:700;color:#5a3a08}.pcard button{margin:2px 1px;padding:1px 6px}.pcard img{background:#0002;border-radius:6px;padding:2px}
+/* refine */
+.rf{display:flex;gap:8px}.rfmain{flex:1;text-align:center}.ring{position:relative;width:220px;height:220px;margin:0 auto}.ring svg{position:absolute;inset:0}.ring .core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;background:#0a0710;border:3px solid #b8883e;border-radius:8px;display:flex;align-items:center;justify-content:center}.ring .core .lv{position:absolute;left:3px;top:0;color:#ffe27a;font-weight:700;text-shadow:0 0 3px #000}
+.ring .r1{animation:spin 18s linear infinite;transform-origin:110px 110px}.ring .r2{animation:spin 11s linear infinite reverse;transform-origin:110px 110px}@keyframes spin{to{transform:rotate(360deg)}}
+.rfside{display:flex;flex-direction:column;gap:3px}.rfside .slot{width:44px;height:44px}.matrow{display:flex;gap:8px;justify-content:center;margin:4px 0}.mat{text-align:center;font-size:10px}.mat .slot{display:flex;margin:0 auto 2px}.rfinfo{background:#0a0710;border:1px solid #6a4a2a;border-radius:6px;padding:6px 10px;text-align:left;margin:4px 0;line-height:1.7}.rfinfo b.g{color:#7aff9a}.rfinfo b.y{color:#ffe27a}.rfinfo b.r{color:#ff6a6a}
+.ai{display:flex}.ai.hit .core{animation:hit .45s}.ai.okf .core{animation:okf .7s}
+@keyframes hit{0%{transform:translate(-50%,-50%) scale(1)}30%{transform:translate(-50%,-50%) scale(1.35) rotate(-8deg)}60%{transform:translate(-50%,-50%) scale(.85) rotate(5deg)}100%{transform:translate(-50%,-50%) scale(1)}}@keyframes okf{0%{filter:brightness(1)}30%{filter:brightness(3) drop-shadow(0 0 14px #ffe27a)}100%{filter:brightness(1)}}
+.refmsg{min-height:18px;margin:4px 0;font-weight:700}button.big{padding:6px 14px;margin:2px;font-weight:700}
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:8px;top:8px;min-width:220px;background:linear-gradient(#1c1527ee,#110b19ee);border:3px solid transparent;border-radius:6px;background-clip:padding-box;padding:6px 10px;box-shadow:0 0 0 2px #b8883e,0 4px 12px #000a}
+#who{font:700 13px Cinzel,'Sarabun',serif;color:var(--ink)}#zn{color:#9fe0ff;font-size:11px}
+#pts span{display:inline-block;background:linear-gradient(#a06a1a,#5a3a0a);border:1px solid #ffe27a;border-radius:3px;padding:0 6px;margin:2px 4px 0 0;cursor:pointer;animation:bl 1s infinite alternate}@keyframes bl{to{filter:brightness(1.5)}}
+#top{position:absolute;right:8px;top:8px}#mini{display:block;border:3px solid #c89a4a;border-radius:4px;background:#000;width:144px;height:144px;image-rendering:pixelated;box-shadow:0 0 0 2px #3a2208,0 4px 12px #000a}
+#hudbar{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);display:flex;align-items:flex-end;pointer-events:none}#hudbar>*{pointer-events:auto}
+.orbw{position:relative;width:110px;height:110px;margin:0 10px}
+.orbw::before{content:'';position:absolute;top:-10px;width:70px;height:112px;background:linear-gradient(135deg,#d8d4e0,#6a6674 45%,#2e2a36);clip-path:polygon(100% 4%,62% 6%,34% 14%,8% 30%,34% 34%,6% 52%,38% 54%,18% 74%,52% 70%,100% 94%)}
+.orbw.l::before{left:-52px;transform:none}.orbw.r::before{right:-52px;transform:scaleX(-1)}
+.orb{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#0a0710;border:6px solid #8a8696;box-shadow:inset 0 0 18px #000,0 0 0 2px #2a2630,0 4px 12px #000b}
+.orb .fill{position:absolute;left:0;right:0;bottom:0;height:100%;transition:height .25s}.orb.red .fill{background:radial-gradient(circle at 35% 25%,#ff9a9a,#d02030 42%,#5a0612)}.orb.blue .fill{background:radial-gradient(circle at 35% 25%,#a0c0ff,#2a50d0 42%,#0a1a5a)}
+.orb .gloss{position:absolute;inset:0;background:radial-gradient(ellipse at 36% 20%,rgba(255,255,255,.6),transparent 42%)}.orb span{position:absolute;left:0;right:0;bottom:14px;text-align:center;font:700 10px Sarabun;text-shadow:0 0 3px #000,0 0 3px #000}
+#mid{display:flex;flex-direction:column;align-items:stretch;background:linear-gradient(#2a2632,#14111a);border:3px solid #6a6674;border-radius:6px 6px 4px 4px;padding:4px 8px 14px;box-shadow:0 0 0 2px #1a1620,0 4px 12px #000b;margin-bottom:6px;position:relative}
+#menu{display:flex;justify-content:center;gap:2px;margin:-26px 0 2px;position:relative}#menu button{background:linear-gradient(#2a2632,#14111a);border:2px solid #6a6674;border-radius:5px 5px 0 0;padding:1px 7px 0;display:flex;flex-direction:column;align-items:center;font-size:8px;color:#d8c898;letter-spacing:1px;text-transform:uppercase;line-height:1.1}#menu button b{display:block;font-size:15px;font-weight:400;filter:drop-shadow(0 0 3px #ffb030)}
+#xpwrap{display:flex;align-items:center;gap:6px;margin-bottom:5px}#lvb{font:700 11px Cinzel,serif;color:#ffe27a;background:#0a0710;border:2px solid #b8883e;border-radius:4px;padding:0 6px}#xpbar{flex:1;height:8px;background:#07040c;border:1px solid #6a6674;position:relative;background-image:repeating-linear-gradient(90deg,transparent 0 31px,#000a 31px 32px)}#xp{height:100%;background:linear-gradient(#e0b0ff,#8a3ad8 60%,#4a1a90);transition:width .3s}#xptx{font-size:9px;color:#d8c8f0;min-width:60px;text-align:right}
+#bar{display:flex;gap:6px;padding:0 2px 4px}
+.bs{width:46px;height:46px;background:radial-gradient(#241c2e,#0a0710);border:2px solid #6a6674;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 0 8px #000}.bs img{width:42px;height:42px;image-rendering:pixelated}.bs.nosp img{filter:grayscale(1) brightness(.6)}
+.bs .kn{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:#0a0710;border:1.5px solid #c89a4a;font:700 9px/13px Sarabun;text-align:center;color:#ffe27a;z-index:3}.bs .cdm{position:absolute;left:0;bottom:0;width:100%;background:#000b;height:0;z-index:1}.bs.pot{margin-right:6px}.bs.pot img{width:32px;height:32px}.bs i{position:absolute;right:2px;top:0;font-style:normal;font-size:11px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;z-index:2}
+#chat{position:absolute;left:8px;bottom:128px;width:330px;background:linear-gradient(#150f1dcc,#0c0812cc);border:2px solid #6a4a2a;border-radius:6px}#chattabs{display:flex}#chattabs button{flex:1;border-radius:0;font-size:11px;padding:2px}#chattabs button.on{background:linear-gradient(#8a44e0,#5a22a8)}
+#chatlog{height:120px;overflow:auto;padding:4px 6px;font-size:11px;user-select:text}.cn{color:#9fe0ff}#chatin{width:100%;background:#07040c;border:0;border-top:1px solid #4a3a2a;color:#fff;padding:4px 6px;outline:none}
+#autob{position:absolute;left:8px;top:112px;font-weight:700;width:120px}#buffs{position:absolute;left:8px;top:142px;display:flex;gap:3px;flex-wrap:wrap;max-width:250px;pointer-events:none!important}#buffs span{background:#4a2a8a;border:1px solid #b8883e;padding:1px 5px;border-radius:3px;font-size:10px}
+#qtrack{position:absolute;left:8px;top:166px;color:#ffe27a;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none!important;font-size:11px}
+#flash{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#000c;padding:6px 14px;border:2px solid #d8aa55;border-radius:4px;opacity:0;transition:opacity .3s;pointer-events:none!important}
+#dlg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0008;z-index:50}#dlg div{background:#1b1626;border:3px solid #d8aa55;padding:14px;display:flex;flex-direction:column;gap:8px;border-radius:6px}
+.gm h4{margin:8px 0 3px;color:#ffb84a}.gm button{margin:1px}.gm input,.gm select{background:#0f0a16;border:1px solid #b8883e;color:#fff;padding:2px}
 .labc{margin:6px 0}.pv{image-rendering:pixelated;width:192px;height:192px;background:#2a2538;display:block}.labrow button{margin:2px}.vfxc{display:inline-block;text-align:center;margin:3px;width:76px}.vfxc canvas{width:72px;height:72px;image-rendering:pixelated;display:block}.vfxc small{font-size:9px}
-label{display:block;margin:6px 0}
+label{display:block;margin:6px 0}#slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}#slots button.on{background:linear-gradient(#9a6a1a,#5a3a0a);border-color:#ffe27a}#lsnote{color:#ff8a8a;font-size:11px}
+@media (pointer:coarse){.bs{width:54px;height:54px}.bs img{width:50px;height:50px}#menu button{padding:6px 9px}.slot{width:46px;height:46px}.igrid{grid-template-columns:repeat(6,46px)}#chat{width:250px}#chatlog{height:70px}}
 </style></head><body>
 <div id="title"><h1>RUNE OF ELDIA</h1><small class="sub">Top-Down Pixel MMORPG × ARPG · Lv.350 · ออโต้ฟาร์ม · ตีบวก · ตลาดกลาง</small>
 <div id="slots"></div><div id="cards"></div>
 <div><input id="pname" placeholder="ชื่อตัวละคร" maxlength="14" value="Hero"> <button id="start" class="go">▶ เริ่มเกมใหม่</button> <button id="cont" class="go" style="display:none"></button></div>
 <div id="lsnote"></div><small class="sub">โหมดทดสอบ (จำลองเซิร์ฟเวอร์): ผู้เล่นอื่น/ตลาดเป็นบอทในเบราว์เซอร์ · พิมพ์ /gmsf ในแชทเพื่อเปิดเมนู GM</small></div>
 <div id="game"><canvas id="cv" width="960" height="540"></canvas>
-<div id="ui"><div id="hud"><div id="who" style="font-weight:bold">-</div><div class="bar"><div id="hp"></div><span id="hptx"></span></div><div class="bar"><div id="sp"></div><span id="sptx"></span></div><div class="bar"><div id="xp"></div><span id="xptx"></span></div><div id="zn" style="color:#9fe0ff"></div><div>💰 <span id="zy"></span></div><div id="pts"></div></div>
+<div id="ui"><div id="hud"><div id="who">-</div><div id="zn"></div><div><span class="coin"></span> <b id="zy" style="color:#ffe27a"></b></div><div id="pts"></div></div>
 <button id="autob" data-a="autoBtn">AUTO OFF (F)</button><div id="buffs"></div><div id="qtrack"></div>
-<div id="top"><canvas id="mini" width="144" height="144"></canvas><div id="menu"></div></div>
-<div id="bar"></div>
+<div id="top"><canvas id="mini" width="144" height="144"></canvas></div>
 <div id="chat"><div id="chattabs"><button class="on" data-a="tab:all">ทั้งหมด</button><button data-a="tab:world">โลก</button><button data-a="tab:trade">ตลาด</button><button data-a="tab:sys">ระบบ</button></div><div id="chatlog"></div><input id="chatin" placeholder="Enter เพื่อแชท · /t ข้อความ = แชทตลาด · /gmsf" maxlength="120"></div>
+<div id="hudbar"><div class="orbw l"><div class="orb red"><div class="fill" id="hp"></div><div class="gloss"></div><span id="hptx"></span></div></div>
+<div id="mid"><div id="menu"></div><div id="xpwrap"><span id="lvb">LV 1</span><div id="xpbar"><div id="xp"></div></div><span id="xptx"></span></div><div id="bar"></div></div>
+<div class="orbw r"><div class="orb blue"><div class="fill" id="sp"></div><div class="gloss"></div><span id="sptx"></span></div></div></div>
 <div id="flash"></div><div id="dlg"><div><b></b><input type="number" min="1"><span><button data-d="ok">ลงขาย</button> <button data-d="no">ยกเลิก</button></span></div></div></div></div>
 <div id="tip"></div>
 <script>
@@ -328,14 +356,13 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const ease=t=>t*t*(3-2*t);
 
 /* ---------- CHARACTER RIG (64x64) ---------- */
-const SKIN='#f2c9a0',SKIN_D='#d9a37a';
-const CCOL={
- sword:{rig:'sword',body:'#8fa0bd',bodyL:'#b9c6dc',bodyD:'#5d6c88',cloth:'#c23a45',pants:'#3b4259',boots:'#5b3d28',hair:'#6b3f23',metal:'#e4ecf8',gold:'#f2c94c'},
- archer:{rig:'archer',body:'#4f9a63',bodyL:'#74c389',bodyD:'#2f6a42',cloth:'#8a5a2b',pants:'#6a5238',boots:'#4a3322',hair:'#e0bc5c',wood:'#8a5a2b',gold:'#f2c94c'},
- mage:{rig:'mage',body:'#6a4cc4',bodyL:'#8f74e8',bodyD:'#43318c',cloth:'#e8c04a',pants:'#43318c',boots:'#2b2050',hair:'#ecebf5',wood:'#7a4a24',orb:'#6ff3ff',gold:'#f2c94c'},
- npc_smith:{rig:'sword',body:'#8a5a2b',bodyL:'#b07a42',bodyD:'#5a3a1a',cloth:'#4a4a4a',pants:'#3a2a1a',boots:'#2a1a10',hair:'#2a1a10',metal:'#9aa0a8',gold:'#d0a040',nosh:1},
- npc_shop:{rig:'archer',body:'#d08a2a',bodyL:'#f0aa4a',bodyD:'#8a5a10',cloth:'#6a3a1a',pants:'#5a4630',boots:'#3a2a1a',hair:'#8a3a1a',wood:'#8a5a2b',gold:'#f2c94c',nobow:1},
- npc_warp:{rig:'mage',body:'#2a9aa0',bodyL:'#4ac8d0',bodyD:'#1a6a70',cloth:'#f0f0f0',pants:'#1a6a70',boots:'#103a40',hair:'#a0e0ff',wood:'#c0c0d0',orb:'#ffe27a',gold:'#f2c94c'}
+const PAL={
+ sword:{rig:'sword',skin:'#f0c8a0',skinD:'#d29a74',hair:'#2a1c24',hairL:'#4e3a48',armor:'#7e8fb0',armorL:'#b8c8e4',armorD:'#4c5878',trim:'#d8b050',cloth:'#b42a3a',clothD:'#781a28',pants:'#2e3450',boots:'#3a2a24',metal:'#e8f0fc',under:'#303858'},
+ archer:{rig:'archer',skin:'#f4cfaa',skinD:'#d8a47c',hair:'#6a3a1e',hairL:'#a05c30',armor:'#4a8a58',armorL:'#7cc08c',armorD:'#2c5a3a',trim:'#c8a050',cloth:'#8a5a2a',clothD:'#5a3a18',pants:'#5a4a38',boots:'#46301e',wood:'#9a6a34',under:'#e8e0c8'},
+ mage:{rig:'mage',skin:'#f2cdb0',skinD:'#d6a284',hair:'#1c1428',hairL:'#3e3058',armor:'#5a3ca8',armorL:'#8a6ae0',armorD:'#34246c',trim:'#e8c050',cloth:'#e8d8f8',clothD:'#a090c0',pants:'#34246c',boots:'#241848',wood:'#6a4a2a',orb:'#70f0ff',under:'#e8d8f8'},
+ npc_smith:{rig:'sword',skin:'#e0b088',skinD:'#b88060',hair:'#3a2418',hairL:'#5a3a28',armor:'#7a5a3a',armorL:'#a07a50',armorD:'#4a3420',trim:'#c0a050',cloth:'#3a3a3a',clothD:'#222',pants:'#3a2a1a',boots:'#2a1a10',metal:'#9aa0a8',under:'#5a4a3a',smith:1},
+ npc_shop:{rig:'archer',skin:'#f0c8a0',skinD:'#d29a74',hair:'#a04a20',hairL:'#d07a40',armor:'#d08a2a',armorL:'#f0b050',armorD:'#8a5a10',trim:'#f2c94c',cloth:'#6a3a1a',clothD:'#4a2a10',pants:'#5a4630',boots:'#3a2a1a',wood:'#8a5a2b',under:'#f0e8d0',shop:1},
+ npc_warp:{rig:'mage',skin:'#f4d4b8',skinD:'#d8a888',hair:'#a0e0ff',hairL:'#d0f4ff',armor:'#2a9aa0',armorL:'#58d0d8',armorD:'#1a6a70',trim:'#f0f0f0',cloth:'#f0f0f0',clothD:'#a0c0c8',pants:'#1a6a70',boots:'#103a40',wood:'#c0c0d0',orb:'#ffe27a',under:'#f0f0f0'}
 };
 const ANIMS=[['idle',4],['walk',6],['attack',6],['cast',6],['die',6]];
 function pose(rig,anim,f,n){
@@ -355,86 +382,96 @@ function pose(rig,anim,f,n){
   else if(anim==='die'){P.fall=ease(p);P.ra=0.4+p*0.3;P.la=0.5+p*0.3;P.ll=p*3;P.lr=-p*2}
   return P}
 function drawChar(g,cls,dir,anim,f,n){
-  const C=CCOL[cls],rig=C.rig,back=dir>=2,flip=dir===1||dir===2,P=pose(rig,anim,f,n);
+  const C=PAL[cls],rig=C.rig,view=dir===0?'front':dir===2?'back':'side',flip=dir===1,side=view==='side',back=view==='back';
+  const P=pose(rig,anim,f,n);
   g.save();g.clearRect(0,0,64,64);
   if(flip){g.translate(64,0);g.scale(-1,1)}
-  if(anim==='die'){g.translate(32,58);g.rotate(-P.fall*1.5);g.translate(-32,-58+P.fall*4)}
-  const b=P.bob,hip=47+b*0.4,sh=36+b+P.lean*0.2,hy=25+b+P.lean*0.3,fx=(back?-1.5:1.8)+P.lean*0.3;
-  const ls=[25,sh+2],rs=[39,sh+2];
-  const hand=(s,a,L)=>[s[0]+L*Math.sin(a)+P.lean*0.5,s[1]+L*Math.cos(a)];
-  const lh=hand(ls,P.la,10.5),rh=hand(rs,P.ra,10.5);
-  const leg=(x,sw,lf)=>{lim(g,x,hip,x+sw,56-lf,4.8,C.pants);ell(g,x+sw+1,56.5-lf,4.2,2.3,C.boots)};
-  const arm=(s,h,col)=>{lim(g,s[0],s[1],(s[0]+h[0])/2,(s[1]+h[1])/2+0.5,4.6,col);lim(g,(s[0]+h[0])/2,(s[1]+h[1])/2+0.5,h[0],h[1],4.2,col);ell(g,h[0],h[1],2.6,2.6,SKIN)};
-  const legs=()=>{leg(28.5,P.ll,P.llf);leg(35.5,P.lr,P.lrf)};
-  const L=(a,len)=>[Math.sin(a),Math.cos(a)];
-  /* ---- weapon layers ---- */
+  if(anim==='die'){g.translate(32,60);g.rotate(-P.fall*1.5);g.translate(-32,-60+P.fall*4)}
+  const cx=32,b=P.bob,ln=P.lean*0.4,hy=15.5+b+ln*0.3,sy=27+b+ln*0.2,hp=42+b*0.5,foot=60;
+  const hx=cx+(side?1.2:0)+ln*0.3;
+  const sh={l:side?[cx-1,sy+1.5]:[cx-8,sy+1.5],r:side?[cx+1,sy+1.5]:[cx+8,sy+1.5]};
+  const hand=(s,a)=>[s[0]+(side?15:12)*Math.sin(a)*(side?1:1)+ln*0.6,s[1]+14*Math.cos(a)];
+  const lh=hand(sh.l,P.la),rh=hand(sh.r,P.ra);
+  const R=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+  const arm=(s,h,col,colD)=>{const mx=(s[0]+h[0])/2+(side?0:0),my=(s[1]+h[1])/2+0.8;lim(g,s[0],s[1],mx,my,4.6,col);lim(g,mx,my,h[0],h[1],4.2,colD||col);ell(g,h[0],h[1],2.5,2.5,C.skin)};
+  /* ---- legs ---- */
+  const leg=(x,sw,lf,far)=>{const sx=side?x+sw*1.25:x+sw*0.3,ky=hp+9;const col=far?shade(C.pants,0.78):C.pants,bc=far?shade(C.boots,0.78):C.boots;
+    lim(g,x,hp,(x+sx)/2,ky-lf*0.5,5.2,col);lim(g,(x+sx)/2,ky-lf*0.5,sx,foot-3-lf,4.8,bc);ell(g,sx+(side?1.8:0.6),foot-1.8-lf,side?4.4:3.6,2.4,bc);ell(g,sx+(side?1.8:0.6),foot-2.4-lf,side?3.2:2.6,1,shade(C.boots,1.35))};
+  const legs=()=>{if(side){leg(cx-1,P.lr,P.lrf,true);leg(cx+1,P.ll,P.llf,false)}else{leg(cx-3.6,P.ll,P.llf);leg(cx+3.6,P.lr,P.lrf)}};
+  /* ---- weapons ---- */
+  const V=a=>[Math.sin(a),Math.cos(a)];
   const weapon=()=>{
-    if(rig==='sword'){const a=lerp(2.75,P.ra+0.1,P.sw>0?Math.min(1,P.sw):0);const v=L(a),px=-v[1],py=v[0];
-      if(C.nosh){ // smith hammer
-        lim(g,rh[0]-v[0]*5,rh[1]-v[1]*5,rh[0]+v[0]*12,rh[1]+v[1]*12,2.6,'#6a4a2a');poly(g,[[rh[0]+v[0]*10+px*6,rh[1]+v[1]*10+py*6],[rh[0]+v[0]*10-px*6,rh[1]+v[1]*10-py*6],[rh[0]+v[0]*17-px*6,rh[1]+v[1]*17-py*6],[rh[0]+v[0]*17+px*6,rh[1]+v[1]*17+py*6]],'#8a9098');return}
-      lim(g,rh[0]-v[0]*4,rh[1]-v[1]*4,rh[0]+v[0]*2,rh[1]+v[1]*2,3,'#6a4a2a');
-      lim(g,rh[0]+px*4+v[0]*2,rh[1]+py*4+v[1]*2,rh[0]-px*4+v[0]*2,rh[1]-py*4+v[1]*2,2.4,C.gold);
-      lim(g,rh[0]+v[0]*3,rh[1]+v[1]*3,rh[0]+v[0]*25,rh[1]+v[1]*25,3.8,'#aab6cc');
-      lim(g,rh[0]+v[0]*3+px*0.6,rh[1]+v[1]*3+py*0.6,rh[0]+v[0]*24+px*0.6,rh[1]+v[1]*24+py*0.6,1.6,C.metal);
-      if(P.glow>0.7&&anim==='cast'){ell(g,rh[0]+v[0]*14,rh[1]+v[1]*14,7,7,'rgba(255,240,160,0.35)')}}
-    else if(rig==='archer'){/* bow on left hand */
-      if(C.nobow){ // shop: sack
-        ell(g,lh[0]+1,lh[1]+4,6,6,'#a8782e');lim(g,lh[0]-3,lh[1]-1,lh[0]+4,lh[1]-1,2,'#5a3a10');return}
-      const cx=lh[0]-9+(anim==='attack'?0:0),cy=lh[1];const R=13;
-      g.strokeStyle=C.wood;g.lineWidth=2.8;g.lineCap='round';g.beginPath();g.arc(cx,cy,R,-1.15,1.15);g.stroke();
-      const e1=[cx+R*Math.cos(-1.15),cy+R*Math.sin(-1.15)],e2=[cx+R*Math.cos(1.15),cy+R*Math.sin(1.15)];
-      const mid=P.pull>0?[lerp(cx+R,rh[0],1),lerp(cy,rh[1],1)]:[cx+R-3,cy];
-      if(P.pull>0){mid[0]=lerp(cx+R-2,cx+R-10,P.pull);mid[1]=cy}
+    if(rig==='sword'){const a=lerp(2.75,P.ra+0.1,P.sw>0?Math.min(1,P.sw):0),v=V(a),px=-v[1],py=v[0];
+      if(C.smith){lim(g,rh[0]-v[0]*5,rh[1]-v[1]*5,rh[0]+v[0]*11,rh[1]+v[1]*11,2.6,'#6a4a2a');poly(g,[[rh[0]+v[0]*9+px*6,rh[1]+v[1]*9+py*6],[rh[0]+v[0]*9-px*6,rh[1]+v[1]*9-py*6],[rh[0]+v[0]*16-px*6,rh[1]+v[1]*16-py*6],[rh[0]+v[0]*16+px*6,rh[1]+v[1]*16+py*6]],'#8a9098');return}
+      lim(g,rh[0]-v[0]*4,rh[1]-v[1]*4,rh[0]+v[0]*2,rh[1]+v[1]*2,3,'#5a3a22');
+      lim(g,rh[0]+px*4.5+v[0]*2,rh[1]+py*4.5+v[1]*2,rh[0]-px*4.5+v[0]*2,rh[1]-py*4.5+v[1]*2,2.4,C.trim);
+      lim(g,rh[0]+v[0]*3,rh[1]+v[1]*3,rh[0]+v[0]*26,rh[1]+v[1]*26,4,'#9aa8c4');lim(g,rh[0]+v[0]*3+px*.7,rh[1]+v[1]*3+py*.7,rh[0]+v[0]*25+px*.7,rh[1]+v[1]*25+py*.7,1.7,C.metal);
+      if(P.glow>0.7&&anim==='cast')ell(g,rh[0]+v[0]*14,rh[1]+v[1]*14,7,7,'rgba(255,240,160,0.35)')}
+    else if(rig==='archer'){
+      if(C.shop){ell(g,lh[0]+1,lh[1]+5,6.5,6.5,'#a8782e');lim(g,lh[0]-3,lh[1]-1,lh[0]+4,lh[1]-1,2,'#5a3a10');return}
+      const bx=lh[0]-9,by=lh[1],Rr=14;g.strokeStyle=C.wood;g.lineWidth=3;g.lineCap='round';g.beginPath();g.arc(bx,by,Rr,-1.15,1.15);g.stroke();g.strokeStyle=shade(C.wood,1.3);g.lineWidth=1;g.beginPath();g.arc(bx,by,Rr,-1.1,1.1);g.stroke();
+      const e1=[bx+Rr*Math.cos(-1.15),by+Rr*Math.sin(-1.15)],e2=[bx+Rr*Math.cos(1.15),by+Rr*Math.sin(1.15)],mid=[lerp(bx+Rr-2,bx+Rr-11,P.pull),by];
       g.strokeStyle='#f4f4f4';g.lineWidth=1;g.beginPath();g.moveTo(e1[0],e1[1]);g.lineTo(mid[0],mid[1]);g.lineTo(e2[0],e2[1]);g.stroke();
-      if(P.draw){lim(g,mid[0],mid[1],mid[0]+16+(P.pull*0),mid[1],1.6,'#d8c8a0');poly(g,[[mid[0]+16,mid[1]-2],[mid[0]+21,mid[1]],[mid[0]+16,mid[1]+2]],'#e8e8f0')}}
-    else{/* mage staff */
-      const a=lerp(3.0,P.ra*0.55+1.5,anim==='attack'?Math.min(1,P.glow>0.5?1:0):0);const aa=anim==='cast'?P.ra+0.15:(anim==='attack'?P.ra+0.4:3.0-0.1);const v=L(aa);
-      const base=[rh[0]-v[0]*9,rh[1]-v[1]*9],tip=[rh[0]+v[0]*24,rh[1]+v[1]*24];
-      lim(g,base[0],base[1],tip[0],tip[1],2.8,C.wood);
-      const gl=P.glow||0.5;ell(g,tip[0],tip[1],6+gl*3,6+gl*3,'rgba(110,240,255,0.30)');ell(g,tip[0],tip[1],3.6,3.6,C.orb);ell(g,tip[0]-1,tip[1]-1,1.4,1.4,'#ffffff')}
-  };
+      if(P.draw){lim(g,mid[0],mid[1],mid[0]+17,mid[1],1.6,'#d8c8a0');poly(g,[[mid[0]+17,mid[1]-2],[mid[0]+22,mid[1]],[mid[0]+17,mid[1]+2]],'#e8e8f0')}}
+    else{const aa=anim==='cast'?P.ra+0.15:(anim==='attack'?P.ra+0.4:2.95),v=V(aa),base=[rh[0]-v[0]*10,rh[1]-v[1]*10],tip=[rh[0]+v[0]*26,rh[1]+v[1]*26];
+      lim(g,base[0],base[1],tip[0],tip[1],2.9,C.wood);lim(g,base[0]+.5,base[1],tip[0]+.5,tip[1],1,shade(C.wood,1.4));
+      const gl=P.glow||0.5;ell(g,tip[0],tip[1],6+gl*3,6+gl*3,'rgba(110,240,255,0.30)');ell(g,tip[0],tip[1],3.8,3.8,C.orb);ell(g,tip[0]-1,tip[1]-1,1.4,1.4,'#fff');
+      lim(g,tip[0]-3,tip[1]+3,tip[0]+3,tip[1]+3,1.4,C.trim)}};
+  /* ---- torso ---- */
   const torso=()=>{
-    if(rig==='mage'){const sway=Math.sin(f/n*Math.PI*2)*(anim==='walk'?2:0.6);
-      poly(g,[[24,sh],[40,sh],[43+sway,56],[21+sway,56]],C.body);poly(g,[[33,sh],[40,sh],[43+sway,56],[35+sway,56]],C.bodyD);poly(g,[[24,sh],[28,sh],[25+sway,56],[21+sway,56]],C.bodyL);
-      poly(g,[[21+sway,54],[43+sway,54],[43+sway,56.5],[21+sway,56.5]],C.cloth);rect(g,24,hip-2,16,2.5,C.cloth);
-      if(!back){rect(g,30.5,sh,3,hip-sh,C.cloth)}}
-    else if(rig==='sword'){
-      poly(g,[[24,sh],[40,sh],[39,hip+1],[25,hip+1]],C.body);poly(g,[[33,sh],[40,sh],[39,hip+1],[34,hip+1]],C.bodyD);poly(g,[[24,sh],[29,sh],[28,hip+1],[25,hip+1]],C.bodyL);
-      if(!back){poly(g,[[29,sh+2],[35,sh+2],[34,hip+4],[30,hip+4]],C.nosh?'#3a3a3a':C.cloth);rect(g,25,hip-2,14,2.5,C.gold)}else{poly(g,[[26,sh+1],[38,sh+1],[36,hip+6],[28,hip+6]],C.cloth);rect(g,25,hip-2,14,2.5,C.gold)}
-      ell(g,24.5,sh+1.5,4.2,3.2,C.nosh?C.bodyD:C.bodyL);ell(g,39.5,sh+1.5,4.2,3.2,C.nosh?C.bodyD:C.body)}
-    else{poly(g,[[24,sh],[40,sh],[39,hip+1],[25,hip+1]],C.body);poly(g,[[33,sh],[40,sh],[39,hip+1],[34,hip+1]],C.bodyD);poly(g,[[24,sh],[28,sh],[27,hip+1],[25,hip+1]],C.bodyL);
-      rect(g,25,hip-2,14,2.5,C.cloth);if(!back){lim(g,26,sh+1,38,hip-2,1.6,C.cloth);rect(g,31,hip-3,3,4,C.gold)}
-      if(back){/* quiver + cloak */poly(g,[[22,sh],[42,sh],[44,hip+7],[20,hip+7]],C.bodyD);lim(g,38,sh-4,30,hip+2,5,C.cloth);for(const k of [0,1,2]){lim(g,36-k*2.5,sh-4+k*0.6,35-k*2.5,sh-9+k*0.6,1.3,'#e8e8e0')}}else{poly(g,[[22,sh+2],[26,sh+2],[24,hip+8],[21,hip+6]],C.bodyD)}}
+    const w=side?4.6:7.4,wb=side?4:5.6;
+    if(rig==='mage'){const sway=Math.sin(f/n*Math.PI*2)*(anim==='walk'?2.2:0.6),hem=side?7:11;
+      if(back||side){poly(g,[[hx-(side?5:0)-4,sy+8],[cx-(side?8:10)-3,hy+6+b],[cx-(side?11:9),hp+10],[cx-6,hp+16]],C.hair)}
+      poly(g,[[cx-w,sy],[cx+w,sy],[cx+hem+sway,foot-3],[cx-hem+sway,foot-3]],C.armor);
+      poly(g,[[cx+1,sy],[cx+w,sy],[cx+hem+sway,foot-3],[cx+2+sway,foot-3]],C.armorD);poly(g,[[cx-w,sy],[cx-w+2.5,sy],[cx-hem+3+sway,foot-3],[cx-hem+sway,foot-3]],C.armorL);
+      R(cx-hem+sway,foot-5,hem*2,2.4,C.trim);R(cx-w,hp-2,w*2,2.4,C.trim);
+      if(view==='front'){poly(g,[[cx-1.6,sy+1],[cx+1.6,sy+1],[cx+3+sway*0.5,foot-4],[cx-3+sway*0.5,foot-4]],C.cloth);R(cx-1,hp-3,2,4,C.orb||C.trim);R(cx-w+1,sy+0.5,w*2-2,2,C.trim)}
+      if(back){R(cx-3,sy+3,6,10,C.armorD)}
+    } else if(rig==='sword'){
+      if(back){poly(g,[[cx-9,sy-1],[cx+9,sy-1],[cx+11,foot-9+Math.sin(f)*1],[cx-11,foot-9]],C.cloth);poly(g,[[cx-9,sy-1],[cx-2,sy-1],[cx-3,foot-9],[cx-11,foot-9]],C.clothD)}
+      if(side&&!C.smith)poly(g,[[cx-3.5,sy],[cx-4,sy],[cx-12,foot-10+Math.sin(f*0.9)*2],[cx-6,foot-9]],C.cloth);
+      poly(g,[[cx-w,sy],[cx+w,sy],[cx+wb,hp+1],[cx-wb,hp+1]],C.armor);poly(g,[[cx+1,sy],[cx+w,sy],[cx+wb,hp+1],[cx+1,hp+1]],C.armorD);poly(g,[[cx-w,sy],[cx-w+3,sy],[cx-wb+2,hp+1],[cx-wb,hp+1]],C.armorL);
+      if(view==='front'){R(cx-1,sy+1,2,hp-sy-2,C.armorL);poly(g,[[cx-3.5,hp-1],[cx+3.5,hp-1],[cx+4.5,hp+7],[cx-4.5,hp+7]],C.cloth)}
+      R(cx-wb-.5,hp-2.4,wb*2+1,2.6,C.trim);if(!side||!C.smith)R(cx-1,hp-2.6,2,3,C.metal);
+      if(view!=='side'){ell(g,cx-w-1,sy+1.5,4.4,3.4,C.armorL);ell(g,cx+w+1,sy+1.5,4.4,3.4,C.armor)}else ell(g,cx+0.5,sy+1.5,4.4,3.6,C.armorL);
+    } else {
+      if(back){poly(g,[[cx-8,sy],[cx+8,sy],[cx+10,hp+10],[cx-10,hp+10]],C.armorD);lim(g,cx+4,sy-3,cx-3,hp,5,C.cloth);for(const k of [0,1,2])lim(g,cx+2-k*2.2,sy-3+k*.5,cx+1-k*2.2,sy-8+k*.5,1.3,'#f0eee0')}
+      if(side){lim(g,cx-3.5,sy-1,cx-5,hp+1,5,C.cloth);for(const k of [0,1,2])lim(g,cx-4+k*1.6,sy-1,cx-5+k*1.6,sy-6,1.3,'#f0eee0')}
+      poly(g,[[cx-w,sy],[cx+w,sy],[cx+wb,hp+1],[cx-wb,hp+1]],C.armor);poly(g,[[cx+1,sy],[cx+w,sy],[cx+wb,hp+1],[cx+1,hp+1]],C.armorD);poly(g,[[cx-w,sy],[cx-w+2.5,sy],[cx-wb+2,hp+1],[cx-wb,hp+1]],C.armorL);
+      if(view==='front'){lim(g,cx-5,sy+1,cx+4,hp-2,2,C.cloth);R(cx-1.5,hp-3,3,4,C.trim)}
+      // short skirt
+      poly(g,[[cx-wb-1,hp-1],[cx+wb+1,hp-1],[cx+wb+4,hp+7],[cx-wb-4,hp+7]],C.clothD);R(cx-wb-1,hp-1,wb*2+2,2,C.trim);
+      if(C.shop){poly(g,[[cx-wb,hp-3],[cx+wb,hp-3],[cx+wb,hp+9],[cx-wb,hp+9]],'#f0e8d0')}
+    }};
+  /* ---- head ---- */
+  const head=()=>{const hrx=side?5.6:6.2,hry=6.6;
+    const longHair=rig==='mage';
+    if(!side&&longHair&&view==='front'){/* hair behind shoulders */poly(g,[[hx-7,hy-1],[hx-8,sy+10],[hx-4,sy+11],[hx-3,sy]],C.hair);poly(g,[[hx+7,hy-1],[hx+8,sy+10],[hx+4,sy+11],[hx+3,sy]],C.hair)}
+    if(rig==='archer'&&(side||back)){ // ponytail
+      const sw2=Math.sin(f/n*Math.PI*2)*(anim==='walk'?3:1);poly(g,[[hx-(side?4:0)-1,hy-3],[hx-(side?4:2),hy+1],[hx-(side?10:5)+sw2,sy+8],[hx-(side?9:3)+sw2,sy+10]],C.hair);ell(g,hx-(side?5:2),hy-2,2.5,2,C.trim)}
+    if(back||side&&longHair){ell(g,hx-(side?1:0),hy,hrx+0.6,hry+0.4,C.hair);}
+    ell(g,hx,hy,hrx,hry,C.skin);
+    if(!back){const t=(side?hx+1.8:hx);ell(g,hx+(side?1.4:0),hy+2.2,hrx-1.4,hry-2.2,C.skin);
+      if(side){R(hx+3.2,hy-0.8,1.6,2.6,'#241822');R(hx+3.8,hy-0.8,0.8,1,'#fff');R(hx+5.2,hy+1.2,1.4,1.6,C.skinD);R(hx+3.8,hy+3.4,2,.8,'#b0605a')}
+      else{R(hx-3.6,hy-0.5,2,2.8,'#241822');R(hx+1.6,hy-0.5,2,2.8,'#241822');R(hx-3.2,hy-0.5,0.9,1,'#fff');R(hx+2,hy-0.5,0.9,1,'#fff');R(hx-1,hy+3.4,2.2,.8,'#b0605a')}}
+    // hair / helm
+    if(rig==='sword'&&!C.smith){ // short spiky hair + headband
+      ell(g,hx-(side?0.6:0),hy-3.8,hrx+0.5,3.4,C.hair);if(back)ell(g,hx,hy,hrx+0.6,hry+0.4,C.hair);
+      for(const [dx,dy] of [[-4,-6],[-1,-8],[2,-7],[5,-5]])poly(g,[[hx+dx-2,hy+dy+3],[hx+dx+0.5,hy+dy-2],[hx+dx+3,hy+dy+3]],C.hair);
+      R(hx-hrx-.5,hy-4,hrx*2+1,2,C.cloth);if(side||back)lim(g,hx-hrx,hy-3,hx-hrx-5,hy+3+Math.sin(f*0.8),2,C.cloth)}
+    else if(C.smith){ell(g,hx,hy-3.4,hrx+0.4,hry-2.4,C.hair);R(hx-hrx-.4,hy-4,hrx*2+.8,2,'#c04a3a')}
+    else if(rig==='archer'){ell(g,hx-(side?0.8:0),hy-3,hrx+0.6,hry-2,C.hair);if(!back)poly(g,[[hx-hrx,hy-2.4],[hx+hrx,hy-2.4],[hx+hrx-1,hy+0.4],[hx+3,hy-1.2],[hx+1,hy-0.6],[hx-2,hy-1.2],[hx-hrx+1,hy+0.4]],C.hair);R(hx-hrx-.4,hy-3.6,hrx*2+.8,1.8,C.trim);if(back)ell(g,hx,hy,hrx+0.6,hry+0.4,C.hair);lim(g,hx+hrx-1,hy-5,hx+hrx+3,hy-9,1.6,'#e04a56')}
+    else{/* mage long hair + circlet */ell(g,hx-(side?1:0),hy-3.6,hrx+0.8,3.6,C.hair);if(!back){poly(g,[[hx-hrx-.6,hy-1.8],[hx+hrx+.6,hy-1.8],[hx+hrx+.2,hy+2.6],[hx+hrx-1,hy-0.8],[hx+3.2,hy-1.2],[hx+1.4,hy+0.2],[hx,hy-1.2],[hx-1.4,hy+0.2],[hx-3.2,hy-1.2],[hx-hrx+1,hy-0.8],[hx-hrx-.2,hy+2.6]],C.hair)}
+      R(hx-hrx-.4,hy-4.4,hrx*2+.8,1.4,C.trim);if(!back)ell(g,hx+(side?2.4:0),hy-3.7,1.3,1.3,'#ff7ab0');ell(g,hx-1.6,hy-6,2,1,C.hairL)}
   };
-  const head=()=>{
-    const hx=32+fx;
-    if(rig==='sword'&&!C.nosh){ // steel helm
-      ell(g,hx,hy,8.2,8.4,SKIN);
-      ell(g,hx,hy-1.5,9,8,'#aab6cc');rect(g,hx-9,hy-1,18,9,'#aab6cc');ell(g,hx-3,hy-3,4,3,C.metal);
-      if(!back){rect(g,hx-5+1,hy+1,11,3.2,'#1a1a28');rect(g,hx+1,hy+4.5,3,3,SKIN_D);}
-      lim(g,hx-1,hy-9,hx-8+ (back?-1:-3),hy-4,4,C.cloth);
-      lim(g,hx,hy-9.5,hx+ (back?-7:-9),hy-2,3,'#e04a56')}
-    else if(rig==='sword'){ // smith: bald + headband
-      ell(g,hx,hy,8,8.2,SKIN);ell(g,hx,hy-4,8.2,5.5,C.hair);rect(g,hx-8,hy-3,16,2.4,'#c04a3a');
-      if(!back){rect(g,hx-3,hy+1.5,2,2,'#2a1a10');rect(g,hx+3,hy+1.5,2,2,'#2a1a10');rect(g,hx-2,hy+5,6,3,'#4a3020')}}
-    else if(rig==='archer'){ // hood
-      ell(g,hx,hy,8.6,8.8,C.body);ell(g,hx-1,hy-3,8,5,C.bodyL);
-      if(!back){ell(g,hx+1.2,hy+1.4,6,6,SKIN);ell(g,hx+0.8,hy-3,7.2,3.6,C.body);rect(g,hx-2,hy+0.6,2,2.4,'#2a3a2a');rect(g,hx+3.2,hy+0.6,2,2.4,'#2a3a2a');ell(g,hx+4,hy+4.5,1.6,1,'#c0806a')}
-      else ell(g,hx,hy+1,8,8,C.bodyD);
-      lim(g,hx-3,hy-8,hx-9,hy-13,2,'#e04a56');lim(g,hx-3,hy-8,hx-7,hy-12,1,'#fff')}
-    else{ // mage hat
-      ell(g,hx,hy+0.5,8,8.2,SKIN);
-      if(back){ell(g,hx,hy,8.4,8.6,C.hair)}else{ell(g,hx,hy-4,8.4,5.5,C.hair);rect(g,hx-3,hy+1.5,2,2.4,'#1a1a30');rect(g,hx+3,hy+1.5,2,2.4,'#1a1a30');rect(g,hx-1,hy+7,4,3,C.hair)}
-      ell(g,hx,hy-5.5,13,3.3,C.body);
-      poly(g,[[hx-8,hy-6],[hx+8,hy-6],[hx+4,hy-17],[hx-3+4,hy-20]],C.body);poly(g,[[hx-8,hy-6],[hx-2,hy-6],[hx-1,hy-18],[hx+1,hy-20]],C.bodyL);
-      poly(g,[[hx+4,hy-17],[hx+7,hy-21],[hx+10,hy-20],[hx+7,hy-17]],C.bodyD);
-      rect(g,hx-8,hy-8,16,2.4,C.cloth);ell(g,hx+1,hy-7,2,2,'#ff7ab0')}
-  };
-  const shield=()=>{if(rig==='sword'&&!C.nosh&&!back){ell(g,lh[0]+2,lh[1]+1,6,8,'#2a58d0');ell(g,lh[0]+2,lh[1]+1,4.6,6.6,'#4a80f0');lim(g,lh[0]+2,lh[1]-4,lh[0]+2,lh[1]+6,2,C.gold);lim(g,lh[0]-1.5,lh[1]+1,lh[0]+5.5,lh[1]+1,2,C.gold)}};
-  const sleeve=C.body;
-  // ---- draw order ----
-  if(back){arm(rs,rh,sleeve);weapon();legs();torso();arm(ls,lh,sleeve);if(rig==='archer')weapon();head()}
-  else{arm(ls,lh,sleeve);if(rig==='archer')weapon();shield();legs();torso();head();arm(rs,rh,sleeve);if(rig!=='archer')weapon();else{/* right hand drawn after */}}
+  const shield=()=>{if(rig==='sword'&&!C.smith&&!back){ell(g,lh[0]+(side?3:1.5),lh[1]+1,5.5,7.4,'#2a4aa8');ell(g,lh[0]+(side?3:1.5),lh[1]+1,4.2,6.1,'#4a7ae0');lim(g,lh[0]+(side?3:1.5),lh[1]-3.5,lh[0]+(side?3:1.5),lh[1]+5.5,1.8,C.trim);lim(g,lh[0]-1+(side?1.5:0),lh[1]+1,lh[0]+4+(side?1.5:0),lh[1]+1,1.8,C.trim)}};
+  const sleeveL=rig==='mage'?C.armorL:C.armorD,sleeveR=rig==='mage'?C.armor:C.armor;
+  const skinArm=rig==='archer'||rig==='sword'&&C.smith;
+  /* ---- draw order ---- */
+  if(side){
+    arm(sh.l,lh,sleeveL,skinArm?C.skin:sleeveL);if(rig==='archer')weapon();shield();legs();torso();head();arm(sh.r,rh,sleeveR,skinArm?C.skin:sleeveR);if(rig!=='archer')weapon()}
+  else if(back){arm(sh.r,rh,sleeveR,skinArm?C.skin:sleeveR);if(rig!=='archer')weapon();legs();torso();arm(sh.l,lh,sleeveL,skinArm?C.skin:sleeveL);if(rig==='archer')weapon();head()}
+  else{arm(sh.l,lh,sleeveL,skinArm?C.skin:sleeveL);if(rig==='archer')weapon();shield();legs();torso();head();arm(sh.r,rh,sleeveR,skinArm?C.skin:sleeveR);if(rig!=='archer')weapon()}
   g.restore()}
 function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 
@@ -698,7 +735,7 @@ function navStep(e,tx,ty,dt,spd,stop){ // returns true if arrived within stop
   else e.path=null;
   const dx=gx-e.x,dy=gy-e.y,dd=Math.hypot(dx,dy)||1;const st=Math.min(spd*dt,dd);setDir(e,dx,dy);e.moving=true;
   if(!slideMove(e,dx/dd*st,dy/dd*st)){e.stuck=(e.stuck||0)+dt}else e.stuck=0;return false}
-function setDir(e,dx,dy){if(Math.abs(dy)>Math.abs(dx)*0.8)e.dir=dy>0?0:3;else e.dir=dx>=0?0:1;e.face=Math.atan2(dy,dx)}
+function setDir(e,dx,dy){if(Math.abs(dy)>Math.abs(dx))e.dir=dy>0?0:2;else e.dir=dx>=0?3:1;e.face=Math.atan2(dy,dx)}
 
 /* ===================== ZONES ===================== */
 function loadZone(id,keepPos){
@@ -1022,7 +1059,7 @@ function render(){
     if(!m.dead){const w=m.boss?60:34;const top=sy-58*sc-6;if(m.hp<m.mhp||G.target===m){cx.fillStyle='#000';cx.fillRect(sx-w/2-1,top-1,w+2,6);cx.fillStyle='#2a0a0a';cx.fillRect(sx-w/2,top,w,4);cx.fillStyle=m.boss?'#ff9a2e':'#ff4a4a';cx.fillRect(sx-w/2,top,w*Math.max(0,m.hp/m.mhp),4)}
       nameTag(sx,top-3,(m.boss?'★ ':'')+m.name+' Lv'+m.lv,m.lv>PL.lv+10?'#ff8a8a':m.boss?'#ffb050':'#fff',9);if(G.target===m){cx.strokeStyle='#ff4a4a';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx,sy,20*sc,9*sc,0,0,7);cx.stroke()}}}});
   objs.push({d:E.y,fn:()=>{const [sx,sy]=proj(E.x,E.y);drawShadow(sx,sy,13);const an=setActAnim(E);if(PL.buffs.length){cx.globalAlpha=0.25+0.1*Math.sin(G.t*6);cx.fillStyle='#ffe27a';cx.beginPath();cx.ellipse(sx,sy-24,18,28,0,0,7);cx.fill();cx.globalAlpha=1}
-    if(E.dead){cx.globalAlpha=Math.max(0.4,1-E.dt*0.2)}drawChar2(E,G.sheets[PL.cls],an,sx,sy);cx.globalAlpha=1;nameTag(sx,sy-66,PL.name+' Lv'+PL.lv,'#ffe27a',10)}});
+    if(E.dead){cx.globalAlpha=Math.max(0.4,1-E.dt*0.2)}drawChar2(E,G.sheets[PL.cls],an,sx,sy);cx.globalAlpha=1;nameTag(sx,sy-66,PL.name+' Lv'+PL.lv,'#ffe27a',10);if(!E.dead){const bw=34,bx=sx-bw/2|0,by=sy+5;cx.fillStyle='#000';cx.fillRect(bx-1,by-1,bw+2,9);cx.fillStyle='#401014';cx.fillRect(bx,by,bw,3);cx.fillStyle='#3adf5a';cx.fillRect(bx,by,bw*clamp(PL.hp/PL.D.mhp,0,1),3);cx.fillStyle='#10204a';cx.fillRect(bx,by+4,bw,3);cx.fillStyle='#3a8aff';cx.fillRect(bx,by+4,bw*clamp(PL.sp/PL.D.msp,0,1),3)}}});
   // projectiles & vfx as objects
   for(const p of G.proj)objs.push({d:p.y+0.5,fn:()=>{const [sx,sy]=proj(p.x,p.y);if(!p.sh)return;const f=Math.floor(G.t*14)%VFN;const a=screenAng(p.vx,p.vy);const w=48*(p.sc||1);cx.save();cx.translate(sx,sy-18);cx.rotate(a);cx.drawImage(p.sh.canvas,f*64,0,64,64,-w/2,-w/2,w,w);cx.restore()}});
   for(const v of G.vfx)objs.push({d:(v.follow?v.follow.y:v.y)+(v.ground?-0.5:0.6),fn:()=>drawVfx(v)});
@@ -1139,7 +1176,7 @@ UI.addEventListener('mousemove',e=>{if(tip.style.display==='block')posTip(e)});
 function posTip(e){const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-h-8,e.clientY+14)+'px'}
 
 /* ---------- windows ---------- */
-const WINS={};let selInv=null,selSk=null,selRef=null,refMsg='',mkSel=null;
+const WINS={};let charTab='stat',invTab='all',invPage=0,shopTab='hp',selInv=null,selSk=null,selRef=null,refMsg='',mkSel=null;
 const WDEF={char:['ตัวละคร & สเตตัส (C)',20,70,360],skill:['สกิลทรี (K)',20,70,820],inv:['กระเป๋า (I)',400,70,430],refine:['ตีบวก (R)',300,90,420],market:['ตลาดกลาง (M)',180,60,640],warp:['วาร์ป (W)',300,90,340],shop:['ร้านค้า (B)',300,90,380],opt:['ตั้งค่า / ออโต้ (O)',300,90,320],quest:['ภารกิจ (J)',300,80,420],store:['คลังเก็บของ (T)',300,80,430],gm:['GM Panel /gmsf',560,50,380],lab:['Sprite Lab',60,40,860]};
 function toggleWin(id,force){let w=WINS[id];if(!w){const d=WDEF[id];const el=document.createElement('div');el.className='win';el.style.left=d[1]+'px';el.style.top=d[2]+'px';el.style.width=d[3]+'px';
     el.innerHTML=`<div class="wh"><span>${d[0]}</span><button data-a="close:${id}">✕</button></div><div class="wb"></div>`;UI.appendChild(el);w=WINS[id]={el,body:el.querySelector('.wb'),open:false};
@@ -1150,17 +1187,23 @@ const icoHtml=(c,sz)=>{return `<canvas class="ic" width="${c.width}" height="${c
 /* canvas icons are painted after render via mutation: use data URLs cached */
 const URLC=new WeakMap();function urlOf(c){let u=URLC.get(c);if(!u){u=c.toDataURL();URLC.set(c,u)}return u}
 const img=(c,sz,cls)=>`<img src="${urlOf(c)}" style="width:${sz}px;height:${sz}px;image-rendering:pixelated" class="${cls||''}">`;
+
+function invList(){const out=[];if(invTab==='all'||invTab==='eq')for(const s of SLOTS)if(PL.eq[s])out.push({it:PL.eq[s],worn:s});
+  for(const it of PL.inv){if(invTab==='all'||(invTab==='eq'&&it.k==='eq')||(invTab==='pot'&&it.k==='pot')||(invTab==='mat'&&it.k!=='eq'&&it.k!=='pot'))out.push({it})}return out}
+function shopRows(){return [...POTS.map((p,i)=>({tab:'hp',it:mkPot('hp',i,1),pr:p.price})),...POTS.map((p,i)=>({tab:'sp',it:mkPot('sp',i,1),pr:Math.round(p.price*1.2)})),{tab:'mat',it:mkMat('stone',1),pr:MATS.stone.price},{tab:'mat',it:mkMat('bless',1),pr:MATS.bless.price}]}
+const PORT={};function portraitUrl(cls){if(PORT[cls])return PORT[cls];const sh=G.sheets[cls];const c=mkc(64,64);c.getContext('2d').drawImage(sh,0,0,64,64,0,0,64,64);return PORT[cls]=c.toDataURL()}
 const RENDER={
- char(){const P=PL,D=P.D,T=D.T;const sc=STAT_KEYS.map(k=>{const v=P.stats[k],c=statCost(v);const bonus=T[k]-v;return `<tr><td><b>${STAT_NAMES[k]}</b></td><td>${v}${bonus?`<span style="color:#8affb0">+${bonus}</span>`:''}</td><td style="color:#aaa">${v>=STAT_CAP?'MAX':'ใช้ '+c}</td><td><button data-a="stat:${k}" ${v>=STAT_CAP||P.statPts<c?'disabled':''}>+</button></td></tr>`}).join('');
-  const eq=SLOTS.map(s=>{const it=P.eq[s];return `<div class="slot" data-a="unequip:${s}" ${it?`data-tip="eq|${s}"`:''} style="border-color:${it?RAR[it.rar].c:'#443c58'}">${it?img(itemIcon(it),32)+(it.ref?`<i class="rf">+${it.ref}</i>`:''):`<span class="sl">${SLOT_TH[s]}</span>`}</div>`}).join('');
-  const f=(a)=>fmt(a);const wt=P.cls==='mage'?`MATK ${f(D.matkMin)}-${f(D.matkMax)}`:`ATK ${f(D.atkMin)}-${f(D.atkMax)}`;
-  return `<div class="cnm"><b>${esc(P.name)}</b> · ${CLASSES[P.cls].name} · Lv <b>${P.lv}</b></div>
-  <div class="eqrow">${eq}</div>
-  <div style="margin:6px 0">แต้มสเตตัสคงเหลือ: <b style="color:#ffe27a">${fmt(P.statPts)}</b> · ตันที่ <b>${STAT_CAP}</b> ทุกตัว</div>
-  <table class="st">${sc}</table>
-  <div class="grid2"><span>${wt}</span><span>HP ${f(P.hp)}/${f(D.mhp)}</span><span>SP ${f(P.sp)}/${f(D.msp)}</span><span>DEF ${f(D.def)} · MDEF ${f(D.mdef)}</span><span>HIT ${f(D.hit)} · FLEE ${f(D.flee)}</span><span>CRIT ${D.crit.toFixed(1)}% ×${D.critD.toFixed(2)}</span><span>ASPD ×${D.aspd.toFixed(2)}</span><span>Move ${D.ms.toFixed(1)}</span><span>Perfect Dodge ${D.pd.toFixed(1)}%</span><span>Block ${D.block.toFixed(1)}%</span><span>ลดดาเมจ ${D.dmgRed.toFixed(1)}%</span><span>CDR ${D.cdr.toFixed(1)}%</span></div>
-  <div class="note">คำนวณแบบ Ragnarok: ต้นทุนอัพ stat = ⌊(n−1)/10⌋+2 · แต้มต่อเลเวล = ⌊Lv/5⌋+3 · แต้มรวมถึง Lv350 = ${fmt(TOTAL_PTS)} (รวมแต้มเริ่มต้น ${START_PTS}) → ตัน ${STAT_CAP} ทั้ง 6 ตัว ใช้แต้มครบพอดี (${fmt(6*costTo(STAT_CAP))})</div>
-  <div class="note">EXP ถึง Lv${Math.min(MAXLV,P.lv+1)}: ${fmt(P.exp)} / ${fmt(expNeed(P.lv))} · ฆ่าสะสม ${fmt(P.kills)}</div>`},
+ char(){const P=PL,D=P.D,T=D.T,f=fmt;
+  const sc=STAT_KEYS.map(k=>{const v=P.stats[k],c=statCost(v);const bonus=T[k]-v;return `<tr><td><b>${STAT_NAMES[k]}</b></td><td>${v}${bonus?`<span style="color:#8affb0">+${bonus}</span>`:''}</td><td style="color:#aaa">${v>=STAT_CAP?'MAX':'ใช้ '+c}</td><td><button data-a="stat:${k}" ${v>=STAT_CAP||P.statPts<c?'disabled':''}>+</button></td></tr>`}).join('');
+  const pos={head:[142,4],weapon:[40,52],body:[244,52],ring:[40,112],amulet:[244,112],boots:[142,178]};
+  const eq=SLOTS.map(s=>{const it=P.eq[s];const[x,y]=pos[s];return `<div class="slot" data-a="unequip:${s}" ${it?`data-tip="eq|${s}"`:''} style="left:${x}px;top:${y}px;border-color:${it?RAR[it.rar].c:'#6a5a3a'}">${it?img(itemIcon(it),36)+(it.ref?`<i class="rf">+${it.ref}</i>`:''):`<span class="sl">${SLOT_TH[s]}</span>`}</div>`}).join('');
+  const wt=P.cls==='mage'?`MATK ${f(D.matkMin)}-${f(D.matkMax)}`:`ATK ${f(D.atkMin)}-${f(D.atkMax)}`;
+  const body=charTab==='stat'?`<div style="margin:2px 0 6px">แต้มสเตตัสคงเหลือ: <b style="color:#ffe27a">${f(P.statPts)}</b> · ตันที่ <b>${STAT_CAP}</b></div><table class="st">${sc}</table><div class="note">ต้นทุน = ⌊(n−1)/10⌋+2 · แต้ม/เลเวล = ⌊Lv/5⌋+3 · รวมถึง Lv350 = ${f(TOTAL_PTS)} → ตัน ${STAT_CAP} ทั้ง 6 ตัวพอดี</div>`
+   :`<div class="grid2"><span>${wt}</span><span>HP ${f(P.hp)}/${f(D.mhp)}</span><span>SP ${f(P.sp)}/${f(D.msp)}</span><span>DEF ${f(D.def)} · MDEF ${f(D.mdef)}</span><span>HIT ${f(D.hit)} · FLEE ${f(D.flee)}</span><span>CRIT ${D.crit.toFixed(1)}% ×${D.critD.toFixed(2)}</span><span>ASPD ×${D.aspd.toFixed(2)}</span><span>Move ${D.ms.toFixed(1)}</span><span>Perfect Dodge ${D.pd.toFixed(1)}%</span><span>Block ${D.block.toFixed(1)}%</span><span>ลดดาเมจ ${D.dmgRed.toFixed(1)}%</span><span>CDR ${D.cdr.toFixed(1)}%</span></div><div class="note">EXP: ${f(P.exp)} / ${f(expNeed(P.lv))} · ฆ่าสะสม ${f(P.kills)}</div>`;
+  return `<div class="doll"><img class="pc" src="${portraitUrl(P.cls)}">${eq}</div>
+  <div style="text-align:center"><b style="font:700 15px Cinzel,serif;color:#ffe27a">${esc(P.name)}</b> · ${CLASSES[P.cls].name} · Lv <b>${P.lv}</b></div>
+  <div class="banner">${charTab==='stat'?'STATS':'DETAILS'}</div>
+  <div class="tabs"><button class="${charTab==='stat'?'on':''}" data-a="ctab:stat">สเตตัส</button><button class="${charTab==='det'?'on':''}" data-a="ctab:det">รายละเอียด</button></div>${body}`},
  skill(){const arr=SK[PL.cls];const rowOf=s=>s.rq<10?0:s.rq<30?1:s.rq<80?2:s.rq<160?3:s.rq<250?4:5;const rows=[[],[],[],[],[],[]];arr.forEach(s=>rows[rowOf(s)].push(s));
   const W=780,RH=96;let h=`<div style="margin-bottom:4px">แต้มสกิล: <b style="color:#ffe27a">${PL.skillPts}</b> · ใช้ไปแล้ว ${arr.reduce((a,s)=>a+skLv(s.id),0)}/${arr.total} (Lv350 ได้ ${TOTAL_SP} แต้ม = ตันทุกสกิลพอดี)</div><div id="sktree" style="position:relative;width:${W}px;height:${6*RH+10}px"><svg id="sklines" width="${W}" height="${6*RH+10}" style="position:absolute;left:0;top:0"></svg>`;
   const pos={};rows.forEach((r,ri)=>{if(ri>0)r.sort((a,b)=>{const bc=s=>{const ps=s.pre.map(([p])=>pos[p]).filter(v=>v!==undefined);return ps.length?ps.reduce((x,y)=>x+y,0)/ps.length:W/2};return bc(a)-bc(b)});r.forEach((s,i)=>{const x=(i+0.5)/r.length*W-27,y=ri*RH+14;pos[s.id]=x+27;const lv=skLv(s.id),can=skillCanLearn(s),locked=PL.lv<s.rq||s.pre.some(([p,l])=>skLv(p)<l);
@@ -1168,25 +1211,36 @@ const RENDER={
   h+='</div>';const s=selSk&&SKI[PL.cls+':'+selSk];
   if(s){h+=`<div class="skd">${skillTip(s)}<br><button data-a="learn:${s.id}" ${skillCanLearn(s)?'':'disabled'}>＋ เรียนรู้/อัพ</button> <button data-a="learn5:${s.id}" ${skillCanLearn(s)?'':'disabled'}>＋5</button> ${s.t==='act'?'ใส่ช่อง: '+PL.bar.map((b,i)=>`<button data-a="bar:${i}:${s.id}" class="${b===s.id?'on':''}">${(i+1)%10}</button>`).join(''):''}</div>`}
   return h},
- inv(){const P=PL;let h=`<div>Zeny: <b style="color:#ffe27a">${fmt(P.zeny)}</b> · ${P.inv.length}/${INV_MAX}</div><div class="igrid">`;
-  for(let i=0;i<INV_MAX;i++){const it=P.inv[i];h+=it?`<div class="slot ${selInv===it.uid?'sel':''}" data-a="inv:${it.uid}" data-tip="inv|${it.uid}" style="border-color:${it.k==='eq'?RAR[it.rar].c:'#443c58'}">${img(itemIcon(it),32)}${it.qty>1?`<i class="q">${it.qty}</i>`:''}${it.ref?`<i class="rf">+${it.ref}</i>`:''}</div>`:'<div class="slot"></div>'}
-  h+='</div>';const it=P.inv.find(x=>x.uid===selInv);
-  if(it){h+=`<div class="skd">${itemTip(it)}<br>${it.k==='eq'?`<button data-a="equip:${it.uid}">สวมใส่</button> <button data-a="goref:${it.uid}">ตีบวก</button> `:it.k==='pot'?`<button data-a="usepot:${it.uid}">ใช้</button> `:''}<button data-a="sell:${it.uid}">ขาย NPC (${fmt(itemValue(it))}z)</button> <button data-a="mkl:${it.uid}">ลงตลาดกลาง</button> <button data-a="stor:${it.uid}">ฝากคลัง</button></div>`}
-  h+=`<div style="margin-top:6px"><button data-a="sortinv">เรียงกระเป๋า</button> <button data-a="sellbelow:0">ขาย Common ทั้งหมด</button> <button data-a="sellbelow:1">ขาย ≤Uncommon</button> <button data-a="sellbelow:2">ขาย ≤Rare</button></div>`;return h},
+ inv(){const P=PL;const list=invList();const PER=30,pages=Math.max(1,Math.ceil(list.length/PER));invPage=Math.min(invPage,pages-1);const view=list.slice(invPage*PER,invPage*PER+PER);
+  let h=`<div class="tabs">${[['all','ทั้งหมด'],['eq','อุปกรณ์'],['pot','ใช้'],['mat','อื่นๆ']].map(([k,n])=>`<button class="${invTab===k?'on':''}" data-a="itab:${k}">${n}</button>`).join('')}</div><div class="igrid">`;
+  for(let i=0;i<PER;i++){const e=view[i];if(!e){h+='<div class="slot"></div>';continue}const it=e.it;
+    h+=`<div class="slot ${selInv===it.uid?'sel':''}" data-a="${e.worn?'unequip:'+e.worn:'inv:'+it.uid}" data-tip="${e.worn?'eq|'+e.worn:'inv|'+it.uid}" style="border-color:${it.k==='eq'?RAR[it.rar].c:'#4a3a5a'}">${img(itemIcon(it),36)}${it.qty>1?`<i class="q">${it.qty}</i>`:''}${it.ref?`<i class="rf">+${it.ref}</i>`:''}${e.worn?'<i class="ck">✔</i>':''}</div>`}
+  h+=`</div><div style="display:flex;justify-content:center;gap:6px;margin:6px 0;align-items:center"><button data-a="ipg:-1">◀</button>${Array.from({length:pages},(_,i)=>`<span style="color:${i===invPage?'#ffe27a':'#5a4a6a'}">●</span>`).join('')}<button data-a="ipg:1">▶</button></div>`;
+  const it=P.inv.find(x=>x.uid===selInv);
+  if(it){h+=`<div class="skd">${itemTip(it)}<br>${it.k==='eq'?`<button data-a="equip:${it.uid}">สวมใส่</button> <button data-a="goref:${it.uid}">ตีบวก</button> `:it.k==='pot'?`<button data-a="usepot:${it.uid}">ใช้</button> `:''}<button data-a="sell:${it.uid}">ขาย NPC (${fmt(itemValue(it))}z)</button> <button data-a="mkl:${it.uid}">ลงตลาด</button> <button data-a="stor:${it.uid}">ฝากคลัง</button></div>`}
+  h+=`<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center"><span><button data-a="sortinv">⇅ เรียง</button> <button data-a="sellbelow:0" title="ขาย Common ทั้งหมด">🗑 Common</button> <button data-a="sellbelow:1">🗑 ≤Uncommon</button></span><span class="gold"><span class="coin"></span>${fmt(P.zeny)}</span></div><div class="note">${P.inv.length}/${INV_MAX}</div>`;return h},
  refine(){const cands=[...SLOTS.map(s=>PL.eq[s]).filter(Boolean),...PL.inv.filter(x=>x.k==='eq')];const it=cands.find(x=>x.uid===selRef);const st=PL.inv.find(x=>x.id==='stone'),bl=PL.inv.find(x=>x.id==='bless');
-  let h=`<div class="note">เลือกอุปกรณ์ที่จะตีบวก (ซ้ายบน=สวมอยู่)</div><div class="igrid" style="grid-template-columns:repeat(8,1fr)">${cands.map(c=>`<div class="slot ${selRef===c.uid?'sel':''}" data-a="refsel:${c.uid}" data-tip="${PL.inv.includes(c)?'inv':'eq'}|${PL.inv.includes(c)?c.uid:c.slot}" style="border-color:${RAR[c.rar].c}">${img(itemIcon(c),32)}${c.ref?`<i class="rf">+${c.ref}</i>`:''}</div>`).join('')}</div>`;
-  if(it){const c=refineCost(it),rate=G.refine100?100:(it.ref>=MAX_REFINE?0:REFINE_RATE[it.ref]);const fail=it.ref<=7?'ไม่เกิดอะไร':it.ref>=15?'<b style="color:#ff6a6a">ไอเทมแตก!</b>':'ระดับลด −1';
-    h+=`<div class="anvil"><div class="ai" id="anvilI">${img(itemIcon(it),64)}</div><div><div style="color:${RAR[it.rar].c}"><b>${esc(itemName(it))}</b></div>+${it.ref} → +${Math.min(MAX_REFINE,it.ref+1)}<br>โอกาสสำเร็จ <b style="color:${rate>=70?'#7aff9a':rate>=40?'#ffe27a':'#ff6a6a'}">${rate}%</b><br>ถ้าพลาด: ${fail}<br>ค่าใช้จ่าย ${fmt(c.zeny)}z · Refine Stone ×${c.stone} (มี ${st?st.qty:0})<br>Blessed Scroll มี ${bl?bl.qty:0}</div></div>
-    <div id="refmsg" class="refmsg">${refMsg}</div><button class="big" data-a="refine:0" ${it.ref>=MAX_REFINE?'disabled':''}>🔨 ตีบวก</button> <button class="big" data-a="refine:1" ${it.ref>=MAX_REFINE||!bl?'disabled':''}>🔨 ตีบวก + Blessed Scroll</button><div class="note">ตารางโอกาส: ${REFINE_RATE.map((r,i)=>`+${i+1}:${r}%`).join(' ')}</div>`}
-  return h},
+  const col=cands.map(c=>`<div class="slot ${selRef===c.uid?'sel':''}" data-a="refsel:${c.uid}" data-tip="${PL.inv.includes(c)?'inv':'eq'}|${PL.inv.includes(c)?c.uid:c.slot}" style="border-color:${RAR[c.rar].c}">${img(itemIcon(c),34)}${c.ref?`<i class="rf">+${c.ref}</i>`:''}</div>`).join('')||'<div class="note">ไม่มีอุปกรณ์</div>';
+  const svg=`<svg viewBox="0 0 220 220" width="220" height="220"><circle cx="110" cy="110" r="104" fill="none" stroke="#6a4a2a" stroke-width="3"/><g class="r1"><circle cx="110" cy="110" r="94" fill="none" stroke="#d8aa55" stroke-width="2" stroke-dasharray="3 7"/>${Array.from({length:12},(_,i)=>{const a=i*30*Math.PI/180;return `<text x="${110+84*Math.sin(a)}" y="${114-84*Math.cos(a)}" fill="#e8c274" font-size="11" text-anchor="middle">${'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ'[i]}</text>`}).join('')}</g><g class="r2"><circle cx="110" cy="110" r="70" fill="none" stroke="#a060e8" stroke-width="2" stroke-dasharray="10 5"/></g><circle cx="110" cy="110" r="52" fill="#1a1024" stroke="#b8883e" stroke-width="2"/></svg>`;
+  let info='<div class="note" style="text-align:center">เลือกอุปกรณ์จากคอลัมน์ขวา</div>',btn='';
+  if(it){const c=refineCost(it),rate=G.refine100?100:(it.ref>=MAX_REFINE?0:REFINE_RATE[it.ref]);const brk=!G.refine100&&it.ref>=15?100-rate:0;const down=(!G.refine100&&it.ref>7&&it.ref<15)?100-rate:0;
+    info=`<div class="rfinfo"><div>โอกาสสำเร็จ: <b class="${rate>=70?'g':rate>=40?'y':'r'}">${rate}%</b></div><div>โอกาสแตก: <b class="${brk?'r':'g'}">${brk}%</b> <small>(Blessed Scroll ป้องกัน)</small></div><div>โอกาสระดับลด: <b class="${down?'y':'g'}">${down?down+'% (−1)':'0%'}</b></div></div>
+    <div class="rfinfo"><div>ต้องใช้ Refine Stone: <b>${c.stone}</b> (มี ${st?st.qty:0})</div><div>ค่าธรรมเนียม: <span class="coin"></span> <b style="color:#ffe27a">${fmt(c.zeny)}</b></div></div>`;
+    btn=`<button class="big" data-a="refine:0" ${it.ref>=MAX_REFINE?'disabled':''}>UPGRADE</button><button class="big" data-a="refine:1" ${it.ref>=MAX_REFINE||!bl?'disabled':''}>UPGRADE + Scroll</button><button class="big" data-a="close:refine">CANCEL</button>`}
+  return `<div class="rf"><div class="rfmain"><div class="ring">${svg}<div class="core ai" id="anvilI">${it?img(itemIcon(it),52)+`<span class="lv">+${it.ref}</span>`:'<span class="sl">ITEM</span>'}</div></div>
+   ${it?`<div style="color:${RAR[it.rar].c}"><b>${esc(itemName(it))}</b> → +${Math.min(MAX_REFINE,it.ref+1)}</div>`:''}
+   <div class="matrow"><div class="mat"><div class="slot">${img(itemIcon(mkMat('stone',1)),34)}<i class="q">${st?st.qty:0}</i></div>Refine Stone<br><button data-a="buy:${POTS.length*2}:1">Purchase</button></div><div class="mat"><div class="slot">${img(itemIcon(mkMat('bless',1)),34)}<i class="q">${bl?bl.qty:0}</i></div>Blessed Scroll<br><button data-a="buy:${POTS.length*2+1}:1">Purchase</button></div></div></div>
+   <div class="rfside">${col}</div></div>${info}<div id="refmsg" class="refmsg" style="text-align:center">${refMsg}</div><div style="text-align:center">${btn}</div><div class="note">ตาราง: ${REFINE_RATE.map((r,i)=>`+${i+1}:${r}%`).join(' ')}</div>`},
  market(){let L=MK.list.filter(l=>(MK.filter==='all'||(MK.filter==='mine'?l.mine:l.item.k==='eq'&&String(l.item.rar)===MK.filter))&&(!MK.q||itemName(l.item).toLowerCase().includes(MK.q.toLowerCase())));L=L.sort((a,b)=>a.price-b.price).slice(0,60);
   return `<div>Zeny: <b style="color:#ffe27a">${fmt(PL.zeny)}</b> · รายการ ${MK.list.length} · ภาษีขาย 5%</div>
   <div class="mkbar">${[['all','ทั้งหมด'],['mine','ของฉัน'],...RAR.map((r,i)=>[String(i),r.n])].map(([k,n])=>`<button class="${MK.filter===k?'on':''}" data-a="mkf:${k}">${n}</button>`).join('')}<input id="mkq" placeholder="ค้นหา" value="${esc(MK.q)}"></div>
   <div class="mklist">${L.map(l=>`<div class="mkrow" data-tip="mk|${l.id}">${img(itemIcon(l.item),28)}<span style="color:${l.item.k==='eq'?RAR[l.item.rar].c:'#fff'};flex:1">${esc(itemName(l.item))}${l.item.qty>1?' ×'+l.item.qty:''} <small>${l.item.ilvl?'iLv'+l.item.ilvl:''}</small></span><small>${esc(l.seller)}</small><b style="color:#ffe27a;width:90px;text-align:right">${fmt(l.price)}z</b>${l.mine?`<button data-a="mkc:${l.id}">ยกเลิก</button>`:`<button data-a="mkb:${l.id}" ${PL.zeny<l.price?'disabled':''}>ซื้อ</button>`}</div>`).join('')||'<div class="note">ไม่พบรายการ</div>'}</div>
   <div class="note">ลงขาย: เปิดกระเป๋า (I) → เลือกไอเทม → "ลงตลาดกลาง". บอทผู้เล่นจะซื้อของคุณถ้าราคาไม่แพงเกินจริง (ราคาตลาดอ้างอิง ≈ มูลค่า×3.5)</div>`},
  warp(){return `<div class="note">ค่าวาร์ป ${fmt(PL.lv*5)}z (กลับเมืองฟรี)</div>`+ZONES.map(z=>`<button class="wz" data-a="warp:${z.id}" ${PL.zone===z.id?'disabled':''}>${z.name}<small>${z.safe?'เขตปลอดภัย':`Lv ${z.lv[0]}–${z.lv[1]}`}</small></button>`).join('')},
- shop(){const rows=[...POTS.map((p,i)=>[mkPot('hp',i,1),p.price]),...POTS.map((p,i)=>[mkPot('sp',i,1),Math.round(p.price*1.2)]),[mkMat('stone',1),MATS.stone.price],[mkMat('bless',1),MATS.bless.price]];
-  const rc=PL.lv*PL.lv*20;return `<div>Zeny: <b style="color:#ffe27a">${fmt(PL.zeny)}</b></div><div style="margin:4px 0"><button data-a="resetst">รีเซ็ตสเตตัส (${fmt(rc)}z)</button> <button data-a="resetsk">รีเซ็ตสกิล (${fmt(rc)}z)</button></div>`+rows.map(([it,pr],i)=>`<div class="mkrow">${img(itemIcon(it),28)}<span style="flex:1">${it.nm}</span><b style="color:#ffe27a">${fmt(pr)}z</b><button data-a="buy:${i}:1" ${PL.zeny<pr?'disabled':''}>×1</button><button data-a="buy:${i}:10" ${PL.zeny<pr*10?'disabled':''}>×10</button></div>`).join('')},
+ shop(){const rows=shopRows();const tabs=[['hp','HP'],['sp','SP'],['mat','วัสดุ'],['svc','บริการ']];const sel=rows.map((r,i)=>[r,i]).filter(([r])=>r.tab===shopTab);const rc=PL.lv*PL.lv*20;
+  const cards=shopTab==='svc'?`<div class="pcard" style="grid-column:1/4"><b>รีเซ็ตสเตตัส</b><div class="pr"><span class="coin"></span>${fmt(rc)}</div><button data-a="resetst">ซื้อ</button></div><div class="pcard" style="grid-column:1/4"><b>รีเซ็ตสกิล</b><div class="pr"><span class="coin"></span>${fmt(rc)}</div><button data-a="resetsk">ซื้อ</button></div>`
+   :sel.map(([r,i])=>`<div class="pcard">${img(itemIcon(r.it),40)}<b>${r.it.nm}</b><div class="pr"><span class="coin"></span>${fmt(r.pr)}</div><button data-a="buy:${i}:1" ${PL.zeny<r.pr?'disabled':''}>×1</button><button data-a="buy:${i}:10" ${PL.zeny<r.pr*10?'disabled':''}>×10</button></div>`).join('');
+  return `<div class="shopw"><div class="stabs">${tabs.map(([k,n])=>`<button class="${shopTab===k?'on':''}" data-a="stab:${k}">${n}</button>`).join('')}</div><div class="cards">${cards}</div></div><div style="margin-top:8px;text-align:right"><span class="gold"><span class="coin"></span>${fmt(PL.zeny)}</span></div>`},
 
  quest(){const zid=PL.zone;const rec=ZONES.find(z=>z.id>0&&PL.lv<=z.lv[1])||ZONES[7];let h=`<div class="note">โซนแนะนำสำหรับ Lv${PL.lv}: <b style="color:#9fe0ff">${rec.name}</b> (Lv${rec.lv[0]}–${rec.lv[1]}) <button data-a="warp:${rec.id}">วาร์ป</button></div>`;
   if(zid===0)return h+'<div class="note">เข้าโซนล่ามอนเพื่อรับภารกิจของโซนนั้น (ล่าตามลำดับ ตัวสุดท้ายคือบอส ได้ของหายาก)</div>';
@@ -1240,6 +1294,10 @@ UI.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.di
    case 'learn5':for(let i=0;i<5;i++)learnSkill(r[0]);rf('skill');break;
    case 'bar':{const i=+r[0],id=r[1];const j=PL.bar.indexOf(id);if(j>=0)PL.bar[j]=null;PL.bar[i]=id;rf('skill')}break;
    case 'inv':selInv=+r[0];rf('inv');break;
+   case 'itab':invTab=r[0];invPage=0;rf('inv');break;
+   case 'ipg':invPage=Math.max(0,invPage+(+r[0]));rf('inv');break;
+   case 'ctab':charTab=r[0];rf('char');break;
+   case 'stab':shopTab=r[0];rf('shop');break;
    case 'equip':equip(+r[0]);rf('inv','char','refine');break;
    case 'goref':selRef=+r[0];toggleWin('refine',true);break;
    case 'usepot':{const it=PL.inv.find(x=>x.uid===+r[0]);if(it)usePotion(it.kind)}rf('inv');break;
@@ -1259,8 +1317,7 @@ UI.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.di
    case 'sortinv':PL.inv.sort((a,b)=>(a.k==='eq'?0:1)-(b.k==='eq'?0:1)||(b.rar||0)-(a.rar||0)||(b.ilvl||0)-(a.ilvl||0));rf('inv');break;
    case 'resetst':{const c=PL.lv*PL.lv*20;if(PL.zeny<c){flash('Zeny ไม่พอ');break}PL.zeny-=c;gmAct(['resetst']);flash('รีเซ็ตสเตตัสแล้ว')}break;
    case 'resetsk':{const c=PL.lv*PL.lv*20;if(PL.zeny<c){flash('Zeny ไม่พอ');break}PL.zeny-=c;gmAct(['resetsk']);flash('รีเซ็ตสกิลแล้ว')}break;
-   case 'buy':{const rows=[...POTS.map((p,i)=>[()=>mkPot('hp',i,1),p.price]),...POTS.map((p,i)=>[()=>mkPot('sp',i,1),Math.round(p.price*1.2)]),[()=>mkMat('stone',1),MATS.stone.price],[()=>mkMat('bless',1),MATS.bless.price]];const [mk,pr]=rows[+r[0]],n=+r[1];
-     if(PL.zeny>=pr*n){const it=mk();it.qty=n;if(giveItem(it)){PL.zeny-=pr*n;sfx('coin')}else flash('กระเป๋าเต็ม')}rf('shop','inv')}break;
+   case 'buy':{const R=shopRows()[+r[0]],n=+r[1],pr=R.pr;if(PL.zeny>=pr*n){const it=R.it.k==='pot'?mkPot(R.it.kind,R.it.tier,n):mkMat(R.it.id,n);if(giveItem(it)){PL.zeny-=pr*n;sfx('coin')}else flash('กระเป๋าเต็ม')}rf('shop','inv','refine')}break;
    case 'auto':toggleAuto();rf('opt');break;
    case 'mute':G.mute=!G.mute;rf('opt');break;
    case 'savenow':save();flash('เซฟแล้ว');break;
@@ -1309,12 +1366,12 @@ function gmAct(r){const k=r[0];const rf=refreshWin;
 function hudInit(){
   const keys='1234567890';
   $('#bar').innerHTML=Array.from({length:10},(_,i)=>`<div class="bs" data-a="slot:${i}" id="bs${i}"><span class="kn">${keys[i]}</span><span class="cdm"></span></div>`).join('')+`<div class="bs pot" data-a="hp"><span class="kn">Q</span><img src="${urlOf(itemIcon(mkPot('hp',0,1)))}"><i id="qhp"></i></div><div class="bs pot" data-a="sp"><span class="kn">E</span><img src="${urlOf(itemIcon(mkPot('sp',0,1)))}"><i id="qsp"></i></div>`;
-  $('#menu').innerHTML=[['char','C 🧍'],['skill','K ✨'],['inv','I 🎒'],['quest','J 📜'],['store','T 📦'],['refine','R 🔨'],['market','M 💰'],['warp','W 🌀'],['shop','B 🛒'],['opt','O ⚙']].map(([i,n])=>`<button data-a="menu:${i}">${n}</button>`).join('');
+  $('#menu').innerHTML=[['shop','🛒','Shop'],['inv','🎒','Bag'],['char','🧍','Char'],['skill','✨','Skill'],['quest','📜','Quest'],['store','📦','Store'],['refine','🔨','Upgrade'],['market','💰','Market'],['warp','🌀','Map'],['opt','⚙','Option']].map(([i,ic,n])=>`<button data-a="menu:${i}"><b>${ic}</b>${n}</button>`).join('');
 }
 let hudT=0;
 function hudUpdate(dt){hudT-=dt;if(hudT>0)return;hudT=0.12;const P=PL,D=P.D;
-  $('#hp').style.width=100*P.hp/D.mhp+'%';$('#sp').style.width=100*P.sp/D.msp+'%';$('#xp').style.width=(P.lv>=MAXLV?100:100*P.exp/expNeed(P.lv))+'%';
-  $('#hptx').textContent=`HP ${fmt(P.hp)}/${fmt(D.mhp)}`;$('#sptx').textContent=`SP ${fmt(P.sp)}/${fmt(D.msp)}`;$('#xptx').textContent=P.lv>=MAXLV?'MAX':`EXP ${(100*P.exp/expNeed(P.lv)).toFixed(2)}%`;
+  $('#hp').style.height=100*P.hp/D.mhp+'%';$('#sp').style.height=100*P.sp/D.msp+'%';$('#lvb').textContent='LV '+P.lv;$('#xp').style.width=(P.lv>=MAXLV?100:100*P.exp/expNeed(P.lv))+'%';
+  $('#hptx').textContent=`${fmt(P.hp)}`;$('#sptx').textContent=`${fmt(P.sp)}`;$('#xptx').textContent=P.lv>=MAXLV?'MAX':`EXP ${(100*P.exp/expNeed(P.lv)).toFixed(2)}%`;
   $('#who').textContent=`${P.name} · ${CLASSES[P.cls].name} Lv ${P.lv}`;$('#zn').textContent=G.zone.name;$('#zy').textContent=fmt(P.zeny)+' z';
   $('#pts').innerHTML=(P.statPts>0?`<span data-a="menu:char">⬆ Stat ${fmt(P.statPts)}</span>`:'')+(P.skillPts>0?`<span data-a="menu:skill">⬆ Skill ${P.skillPts}</span>`:'');
   for(let i=0;i<10;i++){const el=$('#bs'+i);const id=P.bar[i];const sk=id&&SKI[P.cls+':'+id];const key=id||'';if(el.dataset.k!==key){el.dataset.k=key;el.querySelectorAll('img').forEach(x=>x.remove());if(sk)el.insertAdjacentHTML('afterbegin',img(skillIcon(P.cls,sk),44));el.dataset.tip=sk?'sk|'+id:''}

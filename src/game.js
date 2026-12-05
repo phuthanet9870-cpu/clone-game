@@ -107,7 +107,7 @@ function navStep(e,tx,ty,dt,spd,stop){ // returns true if arrived within stop
   else e.path=null;
   const dx=gx-e.x,dy=gy-e.y,dd=Math.hypot(dx,dy)||1;const st=Math.min(spd*dt,dd);setDir(e,dx,dy);e.moving=true;
   if(!slideMove(e,dx/dd*st,dy/dd*st)){e.stuck=(e.stuck||0)+dt}else e.stuck=0;return false}
-function setDir(e,dx,dy){if(Math.abs(dy)>Math.abs(dx)*0.8)e.dir=dy>0?0:3;else e.dir=dx>=0?0:1;e.face=Math.atan2(dy,dx)}
+function setDir(e,dx,dy){if(Math.abs(dy)>Math.abs(dx))e.dir=dy>0?0:2;else e.dir=dx>=0?3:1;e.face=Math.atan2(dy,dx)}
 
 /* ===================== ZONES ===================== */
 function loadZone(id,keepPos){
@@ -431,7 +431,7 @@ function render(){
     if(!m.dead){const w=m.boss?60:34;const top=sy-58*sc-6;if(m.hp<m.mhp||G.target===m){cx.fillStyle='#000';cx.fillRect(sx-w/2-1,top-1,w+2,6);cx.fillStyle='#2a0a0a';cx.fillRect(sx-w/2,top,w,4);cx.fillStyle=m.boss?'#ff9a2e':'#ff4a4a';cx.fillRect(sx-w/2,top,w*Math.max(0,m.hp/m.mhp),4)}
       nameTag(sx,top-3,(m.boss?'★ ':'')+m.name+' Lv'+m.lv,m.lv>PL.lv+10?'#ff8a8a':m.boss?'#ffb050':'#fff',9);if(G.target===m){cx.strokeStyle='#ff4a4a';cx.lineWidth=2;cx.beginPath();cx.ellipse(sx,sy,20*sc,9*sc,0,0,7);cx.stroke()}}}});
   objs.push({d:E.y,fn:()=>{const [sx,sy]=proj(E.x,E.y);drawShadow(sx,sy,13);const an=setActAnim(E);if(PL.buffs.length){cx.globalAlpha=0.25+0.1*Math.sin(G.t*6);cx.fillStyle='#ffe27a';cx.beginPath();cx.ellipse(sx,sy-24,18,28,0,0,7);cx.fill();cx.globalAlpha=1}
-    if(E.dead){cx.globalAlpha=Math.max(0.4,1-E.dt*0.2)}drawChar2(E,G.sheets[PL.cls],an,sx,sy);cx.globalAlpha=1;nameTag(sx,sy-66,PL.name+' Lv'+PL.lv,'#ffe27a',10)}});
+    if(E.dead){cx.globalAlpha=Math.max(0.4,1-E.dt*0.2)}drawChar2(E,G.sheets[PL.cls],an,sx,sy);cx.globalAlpha=1;nameTag(sx,sy-66,PL.name+' Lv'+PL.lv,'#ffe27a',10);if(!E.dead){const bw=34,bx=sx-bw/2|0,by=sy+5;cx.fillStyle='#000';cx.fillRect(bx-1,by-1,bw+2,9);cx.fillStyle='#401014';cx.fillRect(bx,by,bw,3);cx.fillStyle='#3adf5a';cx.fillRect(bx,by,bw*clamp(PL.hp/PL.D.mhp,0,1),3);cx.fillStyle='#10204a';cx.fillRect(bx,by+4,bw,3);cx.fillStyle='#3a8aff';cx.fillRect(bx,by+4,bw*clamp(PL.sp/PL.D.msp,0,1),3)}}});
   // projectiles & vfx as objects
   for(const p of G.proj)objs.push({d:p.y+0.5,fn:()=>{const [sx,sy]=proj(p.x,p.y);if(!p.sh)return;const f=Math.floor(G.t*14)%VFN;const a=screenAng(p.vx,p.vy);const w=48*(p.sc||1);cx.save();cx.translate(sx,sy-18);cx.rotate(a);cx.drawImage(p.sh.canvas,f*64,0,64,64,-w/2,-w/2,w,w);cx.restore()}});
   for(const v of G.vfx)objs.push({d:(v.follow?v.follow.y:v.y)+(v.ground?-0.5:0.6),fn:()=>drawVfx(v)});

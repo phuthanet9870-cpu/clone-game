@@ -66,8 +66,8 @@ UI.addEventListener('mousemove',e=>{if(tip.style.display==='block')posTip(e)});
 function posTip(e){const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+'px';tip.style.top=Math.min(innerHeight-h-8,e.clientY+14)+'px'}
 
 /* ---------- windows ---------- */
-const WINS={};let charTab='stat',invTab='all',invPage=0,shopTab='hp',selInv=null,selSk=null,selRef=null,refMsg='',mkSel=null;
-const WDEF={char:['ตัวละคร & สเตตัส (C)',20,70,360],skill:['สกิลทรี (K)',20,70,820],inv:['กระเป๋า (I)',400,70,430],refine:['ตีบวก (R)',300,90,420],market:['ตลาดกลาง (M)',180,60,640],warp:['วาร์ป (W)',300,90,340],shop:['ร้านค้า (B)',300,90,380],opt:['ตั้งค่า / ออโต้ (O)',300,90,320],quest:['ภารกิจ (J)',300,80,420],store:['คลังเก็บของ (T)',300,80,430],gm:['GM Panel /gmsf',560,50,380],lab:['Sprite Lab',60,40,860]};
+const WINS={};let dollAnim=0,dollT=0,dollAnimT=0,charTab='stat',invTab='all',invPage=0,shopTab='hp',selInv=null,selSk=null,selRef=null,refMsg='',mkSel=null;
+const WDEF={char:['ตัวละคร & สเตตัส (C)',20,70,360],skill:['สกิลทรี (K)',20,50,1130],inv:['กระเป๋า (I)',400,70,430],refine:['ตีบวก (R)',300,90,420],market:['ตลาดกลาง (M)',180,60,640],warp:['วาร์ป (W)',300,90,340],shop:['ร้านค้า (B)',300,90,380],opt:['ตั้งค่า / ออโต้ (O)',300,90,320],quest:['ภารกิจ (J)',300,80,420],store:['คลังเก็บของ (T)',300,80,430],gm:['GM Panel /gmsf',560,50,380],lab:['Sprite Lab',60,40,860]};
 function toggleWin(id,force){let w=WINS[id];if(!w){const d=WDEF[id];const el=document.createElement('div');el.className='win';el.style.left=d[1]+'px';el.style.top=d[2]+'px';el.style.width=d[3]+'px';
     el.innerHTML=`<div class="wh"><span>${d[0]}</span><button data-a="close:${id}">✕</button></div><div class="wb"></div>`;UI.appendChild(el);w=WINS[id]={el,body:el.querySelector('.wb'),open:false};
     const h=el.querySelector('.wh');let dr=null;h.onmousedown=e=>{if(e.target.tagName==='BUTTON')return;dr=[e.clientX-el.offsetLeft,e.clientY-el.offsetTop];UI.appendChild(el)};addEventListener('mousemove',e=>{if(dr){el.style.left=Math.max(0,e.clientX-dr[0])+'px';el.style.top=Math.max(0,e.clientY-dr[1])+'px'}});addEventListener('mouseup',()=>dr=null)}
@@ -90,16 +90,18 @@ const RENDER={
   const wt=P.cls==='mage'?`MATK ${f(D.matkMin)}-${f(D.matkMax)}`:`ATK ${f(D.atkMin)}-${f(D.atkMax)}`;
   const body=charTab==='stat'?`<div style="margin:2px 0 6px">แต้มสเตตัสคงเหลือ: <b style="color:#ffe27a">${f(P.statPts)}</b> · ตันที่ <b>${STAT_CAP}</b></div><table class="st">${sc}</table><div class="note">ต้นทุน = ⌊(n−1)/10⌋+2 · แต้ม/เลเวล = ⌊Lv/5⌋+3 · รวมถึง Lv350 = ${f(TOTAL_PTS)} → ตัน ${STAT_CAP} ทั้ง 6 ตัวพอดี</div>`
    :`<div class="grid2"><span>${wt}</span><span>HP ${f(P.hp)}/${f(D.mhp)}</span><span>SP ${f(P.sp)}/${f(D.msp)}</span><span>DEF ${f(D.def)} · MDEF ${f(D.mdef)}</span><span>HIT ${f(D.hit)} · FLEE ${f(D.flee)}</span><span>CRIT ${D.crit.toFixed(1)}% ×${D.critD.toFixed(2)}</span><span>ASPD ×${D.aspd.toFixed(2)}</span><span>Move ${D.ms.toFixed(1)}</span><span>Perfect Dodge ${D.pd.toFixed(1)}%</span><span>Block ${D.block.toFixed(1)}%</span><span>ลดดาเมจ ${D.dmgRed.toFixed(1)}%</span><span>CDR ${D.cdr.toFixed(1)}%</span></div><div class="note">EXP: ${f(P.exp)} / ${f(expNeed(P.lv))} · ฆ่าสะสม ${f(P.kills)}</div>`;
-  return `<div class="doll"><img class="pc" src="${portraitUrl(P.cls)}">${eq}</div>
+  return `<div class="doll"><canvas class="pc" id="dollc" width="64" height="64"></canvas>${eq}</div>
   <div style="text-align:center"><b style="font:700 15px Cinzel,serif;color:#ffe27a">${esc(P.name)}</b> · ${CLASSES[P.cls].name} · Lv <b>${P.lv}</b></div>
-  <div class="banner">${charTab==='stat'?'STATS':'DETAILS'}</div>
+  <div style="text-align:center;margin-top:4px">${[[0,'ยืน'],[1,'เดิน'],[2,'โจมตี'],[3,'ร่ายเวท'],[4,'ตาย']].map(([i,n])=>`<button class="dab ${dollAnim===i?'on':''}" data-a="danim:${i}">${n}</button>`).join('')}</div><div class="banner">${charTab==='stat'?'STATS':'DETAILS'}</div>
   <div class="tabs"><button class="${charTab==='stat'?'on':''}" data-a="ctab:stat">สเตตัส</button><button class="${charTab==='det'?'on':''}" data-a="ctab:det">รายละเอียด</button></div>${body}`},
  skill(){const arr=SK[PL.cls];const rowOf=s=>s.rq<10?0:s.rq<30?1:s.rq<80?2:s.rq<160?3:s.rq<250?4:5;const rows=[[],[],[],[],[],[]];arr.forEach(s=>rows[rowOf(s)].push(s));
-  const W=780,RH=96;let h=`<div style="margin-bottom:4px">แต้มสกิล: <b style="color:#ffe27a">${PL.skillPts}</b> · ใช้ไปแล้ว ${arr.reduce((a,s)=>a+skLv(s.id),0)}/${arr.total} (Lv350 ได้ ${TOTAL_SP} แต้ม = ตันทุกสกิลพอดี)</div><div id="sktree" style="position:relative;width:${W}px;height:${6*RH+10}px"><svg id="sklines" width="${W}" height="${6*RH+10}" style="position:absolute;left:0;top:0"></svg>`;
+  const W=780,RH=96;let h=`<div class="skw"><div class="skl"><button class="autosk ${PL.autoSk?'on':''}" data-a="autosk">ออโต้อัพสกิล ${PL.autoSk?'ON':'OFF'}</button><div style="margin-bottom:4px">แต้มสกิล: <b style="color:#ffe27a">${PL.skillPts}</b> · ใช้ไปแล้ว ${arr.reduce((a,s)=>a+skLv(s.id),0)}/${arr.total} (Lv350 ได้ ${TOTAL_SP} แต้ม = ตันทุกสกิลพอดี)</div><div id="sktree" style="position:relative;width:${W}px;height:${6*RH+10}px"><svg id="sklines" width="${W}" height="${6*RH+10}" style="position:absolute;left:0;top:0"></svg>`;
   const pos={};rows.forEach((r,ri)=>{if(ri>0)r.sort((a,b)=>{const bc=s=>{const ps=s.pre.map(([p])=>pos[p]).filter(v=>v!==undefined);return ps.length?ps.reduce((x,y)=>x+y,0)/ps.length:W/2};return bc(a)-bc(b)});r.forEach((s,i)=>{const x=(i+0.5)/r.length*W-27,y=ri*RH+14;pos[s.id]=x+27;const lv=skLv(s.id),can=skillCanLearn(s),locked=PL.lv<s.rq||s.pre.some(([p,l])=>skLv(p)<l);
     h+=`<div class="node ${lv>=s.max?'maxed':''} ${locked&&!lv?'locked':''} ${selSk===s.id?'sel':''} ${can?'can':''}" id="n_${s.id}" data-a="sk:${s.id}" data-tip="sk|${s.id}" style="left:${x}px;top:${y}px">${img(skillIcon(PL.cls,s),44)}<span class="lvt">${lv}/${s.max}</span><span class="rq">Lv${s.rq}</span></div>`})});
-  h+='</div>';const s=selSk&&SKI[PL.cls+':'+selSk];
-  if(s){h+=`<div class="skd">${skillTip(s)}<br><button data-a="learn:${s.id}" ${skillCanLearn(s)?'':'disabled'}>＋ เรียนรู้/อัพ</button> <button data-a="learn5:${s.id}" ${skillCanLearn(s)?'':'disabled'}>＋5</button> ${s.t==='act'?'ใส่ช่อง: '+PL.bar.map((b,i)=>`<button data-a="bar:${i}:${s.id}" class="${b===s.id?'on':''}">${(i+1)%10}</button>`).join(''):''}</div>`}
+  h+='</div></div>';const s=selSk&&SKI[PL.cls+':'+selSk];
+  h+=`<div class="skr"><div class="skd">${s?`<div style="display:flex;gap:8px;align-items:center">${img(skillIcon(PL.cls,s),48)}<b style="color:#ffe27a;font-size:14px">${s.name}</b></div>`:'<div class="note">เลือกสกิลจากทรี</div>'}</div>
+  <div class="skd" style="flex:1;overflow:auto"><b>ความสามารถ / รายละเอียด</b><br>${s?skillTip(s)+`<br><button data-a="learn:${s.id}" ${skillCanLearn(s)?'':'disabled'}>＋ อัพ</button> <button data-a="learn5:${s.id}" ${skillCanLearn(s)?'':'disabled'}>＋5</button>`:''}</div>
+  <div class="skd"><b>Hotbar</b>${s&&s.t==='act'?' <small>(กดช่องเพื่อใส่สกิลที่เลือก)</small>':''}<div class="hb">${PL.bar.map((id,i)=>{const k=id&&SKI[PL.cls+':'+id];return `<div class="slot" ${s&&s.t==='act'?`data-a="bar:${i}:${s.id}"`:''} ${k?`data-tip="sk|${id}"`:''}>${k?img(skillIcon(PL.cls,k),34):''}<i class="q">${(i+1)%10}</i></div>`}).join('')}</div></div></div></div>`;
   return h},
  inv(){const P=PL;const list=invList();const PER=30,pages=Math.max(1,Math.ceil(list.length/PER));invPage=Math.min(invPage,pages-1);const view=list.slice(invPage*PER,invPage*PER+PER);
   let h=`<div class="tabs">${[['all','ทั้งหมด'],['eq','อุปกรณ์'],['pot','ใช้'],['mat','อื่นๆ']].map(([k,n])=>`<button class="${invTab===k?'on':''}" data-a="itab:${k}">${n}</button>`).join('')}</div><div class="igrid">`;
@@ -168,6 +170,7 @@ function labInit(){const b=$('#labbody');if(!b)return;b.innerHTML='';
     LABV=[...b.querySelectorAll('canvas')].map(c=>({c,sk:SKI[PL.cls+':'+c.dataset.v]}))}
   else{Object.keys(G.msheets).forEach(k=>{const c=G.msheets[k];const s=document.createElement('canvas');s.width=c.width;s.height=c.height;s.getContext('2d').drawImage(c,0,0);s.style.cssText='margin:3px;background:#2a2538;image-rendering:pixelated';b.appendChild(s)});if(!Object.keys(G.msheets).length)b.innerHTML='เข้าโซนล่ามอนก่อน'}}
 const LAB={};let LABV=[];
+function dollTick(dt){const cv=document.getElementById('dollc');if(!cv||!PL)return;dollAnimT+=dt;const n=ANIMS[dollAnim][1];const fps=dollAnim===0?5:9;let f=Math.floor(dollAnimT*fps);if(dollAnim===4){if(f>=n){f=n-1;if(dollAnimT>(n+6)/fps)dollAnimT=0}}else f%=n;const dir=Math.floor(dollAnimT/3.5)%1?0:0;const g=cv.getContext('2d');g.clearRect(0,0,64,64);g.drawImage(G.sheets[PL.cls],f*64,(dollAnim*4)*64,64,64,0,0,64,64)}
 function labTick(){const w=WINS.lab;if(!w||!w.open)return;const t=performance.now()/1000;
   for(const c in LAB){const o=LAB[c];if(!o.cv.isConnected)continue;const g=o.cv.getContext('2d');g.clearRect(0,0,192,192);g.imageSmoothingEnabled=false;const n=ANIMS[o.anim][1];const f=Math.floor(t*8)%n;g.drawImage(G.sheets[c],f*64,(o.anim*4+0)*64,64,64,0,0,192,192)}
   if(labTab==='vfx')for(const {c,sk} of LABV){if(!c.isConnected)continue;const g=c.getContext('2d');g.clearRect(0,0,64,64);g.fillStyle='#1b1626';g.fillRect(0,0,64,64);const f=Math.floor(t*8)%VFN;g.drawImage((sk.k==='proj'&&sk.pj?skillPj(sk):skillVfx(sk)).canvas,f*64,0,64,64,0,0,64,64)}}
@@ -186,6 +189,8 @@ UI.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.di
    case 'inv':selInv=+r[0];rf('inv');break;
    case 'itab':invTab=r[0];invPage=0;rf('inv');break;
    case 'ipg':invPage=Math.max(0,invPage+(+r[0]));rf('inv');break;
+   case 'danim':dollAnim=+r[0];dollAnimT=0;document.querySelectorAll('.dab').forEach(b=>b.classList.toggle('on',b.dataset.a==='danim:'+dollAnim));break;
+   case 'autosk':PL.autoSk=!PL.autoSk;if(PL.autoSk)autoSkillUp();rf('skill','char');break;
    case 'ctab':charTab=r[0];rf('char');break;
    case 'stab':shopTab=r[0];rf('shop');break;
    case 'equip':equip(+r[0]);rf('inv','char','refine');break;
@@ -223,6 +228,7 @@ UI.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.di
   }});
 UI.addEventListener('input',e=>{const t=e.target;if(t.dataset.r){const v=t.dataset.r==='loot'?+t.value:+t.value;G.autoCfg[t.dataset.r]=v;const o=$('#o'+t.dataset.r);if(o)o.textContent=v}if(t.id==='mkq'){MK.q=t.value;const sel=t.selectionStart;refreshWin('market');const n=$('#mkq');if(n){n.focus();n.setSelectionRange(sel,sel)}}});
 function priceDialog(msg,def){const d=$('#dlg');d.style.display='flex';d.querySelector('b').textContent=msg;const inp=d.querySelector('input');inp.value=def;inp.focus();inp.select()}
+function autoSkillUp(){let g=0;while(PL.skillPts>0&&g++<400){const c=SK[PL.cls].filter(skillCanLearn);if(!c.length)break;c.sort((a,b)=>skLv(a.id)/a.max-skLv(b.id)/b.max||a.rq-b.rq);learnSkill(c[0].id)}derive()}
 function drawSkillLines(){const svg=$('#sklines'),tr=$('#sktree');if(!svg||!tr)return;const T=tr.getBoundingClientRect();let h='';
   for(const s of SK[PL.cls])for(const [p,pl] of s.pre){const a=$('#n_'+p),b=$('#n_'+s.id);if(!a||!b)continue;const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();const ok=skLv(p)>=pl;
     h+=`<line x1="${A.left+A.width/2-T.left}" y1="${A.top+A.height/2-T.top}" x2="${B.left+B.width/2-T.left}" y2="${B.top+B.height/2-T.top}" stroke="${ok?'#ffe27a':'#4a4060'}" stroke-width="${ok?2.5:1.5}"/>`}
@@ -263,6 +269,7 @@ function hudUpdate(dt){hudT-=dt;if(hudT>0)return;hudT=0.12;const P=PL,D=P.D;
   $('#hp').style.height=100*P.hp/D.mhp+'%';$('#sp').style.height=100*P.sp/D.msp+'%';$('#lvb').textContent='LV '+P.lv;$('#xp').style.width=(P.lv>=MAXLV?100:100*P.exp/expNeed(P.lv))+'%';
   $('#hptx').textContent=`${fmt(P.hp)}`;$('#sptx').textContent=`${fmt(P.sp)}`;$('#xptx').textContent=P.lv>=MAXLV?'MAX':`EXP ${(100*P.exp/expNeed(P.lv)).toFixed(2)}%`;
   $('#who').textContent=`${P.name} · ${CLASSES[P.cls].name} Lv ${P.lv}`;$('#zn').textContent=G.zone.name;$('#zy').textContent=fmt(P.zeny)+' z';
+  if(P.autoSk&&P.skillPts>0){autoSkillUp();refreshWin('skill')}
   $('#pts').innerHTML=(P.statPts>0?`<span data-a="menu:char">⬆ Stat ${fmt(P.statPts)}</span>`:'')+(P.skillPts>0?`<span data-a="menu:skill">⬆ Skill ${P.skillPts}</span>`:'');
   for(let i=0;i<10;i++){const el=$('#bs'+i);const id=P.bar[i];const sk=id&&SKI[P.cls+':'+id];const key=id||'';if(el.dataset.k!==key){el.dataset.k=key;el.querySelectorAll('img').forEach(x=>x.remove());if(sk)el.insertAdjacentHTML('afterbegin',img(skillIcon(P.cls,sk),44));el.dataset.tip=sk?'sk|'+id:''}
     const cd=sk?(P.cd[id]||0):0;const tot=sk?skCd(sk):1;el.querySelector('.cdm').style.height=sk&&cd>0?Math.min(100,cd/Math.max(0.3,tot)*100)+'%':'0';el.classList.toggle('nosp',!!sk&&!G.infSp&&P.sp<skSp(sk,skLv(id)))}
@@ -271,7 +278,7 @@ function hudUpdate(dt){hudT-=dt;if(hudT>0)return;hudT=0.12;const P=PL,D=P.D;
 {const z=G.zone.id;let t='';if(z>0){const q=questCur(z);if(q.i<G.zone.mons.length){const f=questInfo(z,q.i);t=q.claim?'📜 ภารกิจสำเร็จ! กด J รับรางวัล':`📜 ล่า ${f.name} ${q.p}/${f.need}`}else t='📜 ภารกิจโซนนี้ครบแล้ว'}$('#qtrack').textContent=t}
   $('#autob').textContent=G.auto?'AUTO ON (F)':'AUTO OFF (F)';
   drawMini();
-  ['char','inv','market','refine','shop'].forEach(i=>{if(WINS[i]&&WINS[i].open&&(i==='char'||i==='shop'))refreshWin(i)});
+  ['char','inv','market','refine','shop'].forEach(i=>{if(WINS[i]&&WINS[i].open&&(i==='char'||i==='shop')&&!WINS[i].el.matches(':hover'))refreshWin(i)});
 }
 const mini=$('#mini'),mg=mini.getContext('2d');let miniBg=null,miniZone=-1;
 function drawMini(){if(!G.map)return;if(miniZone!==G.zone.id){miniZone=G.zone.id;miniBg=mkc(MAPN*2,MAPN*2);const g=miniBg.getContext('2d');for(let y=0;y<MAPN;y++)for(let x=0;x<MAPN;x++){const t=G.map.g[y*MAPN+x];g.fillStyle=t===2?G.zone.pal.liq:t===3?'#111':t===1?G.zone.pal.p:G.zone.pal.g[0];g.fillRect(x*2,y*2,2,2)}}
@@ -335,7 +342,7 @@ function startGame(sv){
   setInterval(save,10000);addEventListener('beforeunload',save);lastT=performance.now();requestAnimationFrame(loop)}
 let lastT=0,fps=0;
 function loop(now){const dt=Math.min(0.05,(now-lastT)/1000);lastT=now;
-  if(dt>0){update(dt);botChatTick(dt);marketTick(dt);hudUpdate(dt);labTick()}render();requestAnimationFrame(loop)}
+  if(dt>0){update(dt);botChatTick(dt);marketTick(dt);hudUpdate(dt);dollTick(dt);labTick()}render();requestAnimationFrame(loop)}
 /* test hook */
 window.__G=()=>({G,PL,E});
 titleInit();

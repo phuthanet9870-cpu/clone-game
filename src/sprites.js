@@ -47,7 +47,7 @@ function drawChar(g,cls,dir,anim,f,n){
   g.save();g.clearRect(0,0,64,64);
   if(flip){g.translate(64,0);g.scale(-1,1)}
   if(anim==='die'){g.translate(32,60);g.rotate(-P.fall*1.5);g.translate(-32,-60+P.fall*4)}
-  const cx=32,b=P.bob,ln=P.lean*0.4,hy=15.5+b+ln*0.3,sy=27+b+ln*0.2,hp=42+b*0.5,foot=60;
+  const cx=32,b=P.bob,ln=P.lean*0.4,hy=19.2+b+ln*0.3,sy=27+b+ln*0.2,hp=42+b*0.5,foot=60;
   const hx=cx+(side?1.2:0)+ln*0.3;const eyeC=C.vamp?'#d81c38':C.rogue?'#e03a48':'#241822';
   const sh={l:side?[cx-1,sy+1.5]:[cx-8,sy+1.5],r:side?[cx+1,sy+1.5]:[cx+8,sy+1.5]};
   const hand=(s,a)=>[s[0]+(side?15:12)*Math.sin(a)*(side?1:1)+ln*0.6,s[1]+14*Math.cos(a)];
@@ -93,7 +93,7 @@ function drawChar(g,cls,dir,anim,f,n){
       else if(side){poly(g,[[cx-4.5,sy],[cx+4.5,sy],[cx+5+sw,tl],[cx-9+sw*1.5,tl]],C.armor);poly(g,[[cx-4.5,sy],[cx-1,sy],[cx-3,tl],[cx-9+sw*1.5,tl]],C.armorL);poly(g,[[cx+3,sy+3],[cx+4.5,sy],[cx+5+sw,tl],[cx+3.4+sw,tl]],C.cloth);R(cx-9+sw*1.5,tl-1.6,14,1.6,C.trim);lim(g,cx-3,sy+3,cx+3,hp,1.2,C.trim)}
       else{poly(g,[[cx-w,sy],[cx+w,sy],[cx+9+sw,tl],[cx-9+sw,tl]],C.armor);poly(g,[[cx+2,sy],[cx+w,sy],[cx+9+sw,tl],[cx+3+sw,tl]],C.armorD);poly(g,[[cx-w,sy],[cx-w+2.5,sy],[cx-9+sw+2,tl],[cx-9+sw,tl]],C.armorL);
         poly(g,[[cx-1.8,sy+1],[cx+1.8,sy+1],[cx+2.6+sw*.6,tl],[cx-2.6+sw*.6,tl]],C.cloth);poly(g,[[cx+0.4,sy+1],[cx+1.8,sy+1],[cx+2.6+sw*.6,tl],[cx+1+sw*.6,tl]],C.clothD);
-        lim(g,cx-6,sy+1.5,cx+1.5,hp-1,1.5,C.trim);lim(g,cx+6,sy+1.5,cx-1.5,hp-1,1.5,C.trim);R(cx-wb-.5,hp-2,wb*2+1,2.2,C.trim);R(cx-1,hp-2.2,2,2.6,C.cloth);R(cx-9+sw,tl-1.6,18,1.6,C.trim)}
+        lim(g,cx-6,sy+1.5,cx+1.5,hp-1,1.5,C.trim);lim(g,cx+6,sy+1.5,cx-1.5,hp-1,1.5,C.trim);R(cx-wb-.5,hp-2,wb*2+1,2.2,C.trim);R(cx-1,hp-2.2,2,2.6,C.cloth);R(cx-9+sw,tl-1.6,18,1.6,C.trim);lim(g,cx-5,hp+2,cx-7+sw*.7,tl-2,.8,C.armorD);lim(g,cx+5.5,hp+2,cx+7+sw*.7,tl-2,.8,C.armorL);lim(g,cx-3,hp+3,cx-3.5+sw*.4,tl-2,.7,C.armorD);for(const yy of [sy+4,sy+7.5,sy+11])R(cx-.5,yy,1,1,C.trim)}
       if(!side){ell(g,cx-w-1,sy+1.5,4,3.2,C.armorL);ell(g,cx+w+1,sy+1.5,4,3.2,C.armor);R(cx-w-4,sy+3,4,1,C.trim);R(cx+w,sy+3,4,1,C.trim)}else ell(g,cx+0.5,sy+1.5,4.2,3.4,C.armorL);
       if(!back&&!side){ell(g,cx,sy-0.5,w-1,2.2,C.armorD)}
     } else if(rig==='sword'){
@@ -114,6 +114,7 @@ function drawChar(g,cls,dir,anim,f,n){
     }};
   /* ---- head ---- */
   const head=()=>{const hrx=side?5.6:6.2,hry=6.6;
+    if(!C.hooded)R(hx-2.4,hy+4,4.8,sy-hy-1.5,back?C.hair:C.skinD);
     if(C.hooded){ell(g,cx,sy+1.2,(side?6:11),3.6,C.armorL);ell(g,cx,sy+2.4,(side?5:10),2.2,C.armor);
       const hxx=hx+(side?-0.8:0);
       poly(g,[[hxx-hrx-2.4,hy+4],[hxx-hrx-1,hy-3],[hxx-0.5,hy-hry-6.5+(anim==='cast'?-1:0)],[hxx+hrx+1,hy-3],[hxx+hrx+2.4,hy+4],[hxx,hy+8]],C.armor);
@@ -140,7 +141,8 @@ function drawChar(g,cls,dir,anim,f,n){
       if(side||back){poly(g,[[hx2-hrx-.6,hy-2],[hx2+hrx*0.4,hy-hry-1],[hx2+hrx,hy-2],[hx2-hrx*0.2,sy+(back?2:5)],[hx2-hrx-2.4,sy+3]],C.hair);if(back)ell(g,hx2,hy,hrx+0.8,hry+0.6,C.hair)}
       ell(g,hx2,hy-3.6,hrx+0.8,3.9,C.hair);ell(g,hx2-1.4,hy-5.4,2.6,1.1,C.hairL);
       if(!back){poly(g,[[hx2-hrx-.8,hy-2.6],[hx2+hrx+.8,hy-2.6],[hx2+hrx+0.6,hy+2.6],[hx2+hrx-1.2,hy-1],[hx2+2.8,hy-1.6],[hx2+1,hy+1.6],[hx2-0.6,hy-1.4],[hx2-2.6,hy+1.8],[hx2-3.6,hy-1.4],[hx2-hrx+.8,hy+3],[hx2-hrx-.6,hy+0.2]],C.hair);lim(g,hx2-hrx-0.2,hy-1,hx2-hrx-0.8,hy+5.4,1.2,C.hairD);lim(g,hx2+hrx+0.2,hy-1,hx2+hrx+0.6,hy+5,1.2,C.hairD)}
-      if(!back&&!side){R(hx-3.8,hy+3.9,2.4,.8,'#8a2a3a');R(hx+0.4,hy+4.4,1,1.4,'#c01830')}}
+      for(const [a1,b1,a2,b2] of [[-4,-8,-5.5,-2],[-1,-9,-2,-3],[2,-8.5,3,-3],[5,-7,6,-2]])lim(g,hx2+a1,hy+b1,hx2+a2,hy+b2,.8,C.hairD);
+      if(!back&&!side){R(hx-1.6,hy+4.4,3.2,.7,'#9a4a5a')}}
     else if(rig==='sword'&&!C.smith){ // short spiky hair + headband
       ell(g,hx-(side?0.6:0),hy-3.8,hrx+0.5,3.4,C.hair);if(back)ell(g,hx,hy,hrx+0.6,hry+0.4,C.hair);
       for(const [dx,dy] of [[-4,-6],[-1,-8],[2,-7],[5,-5]])poly(g,[[hx+dx-2,hy+dy+3],[hx+dx+0.5,hy+dy-2],[hx+dx+3,hy+dy+3]],C.hair);
@@ -150,7 +152,7 @@ function drawChar(g,cls,dir,anim,f,n){
       if(back)ell(g,hx2,hy,hrx+0.8,hry+0.6,C.hair);
       ell(g,hx2,hy-3.4,hrx+0.9,3.8,C.hair);
       for(const [dx,dy,l] of [[-6,-3,5],[-4,-6,7],[-1,-8,8],[2,-7,7],[5,-5,6],[6.5,-1,4]])poly(g,[[hx2+dx-2.2,hy+dy+3],[hx2+dx+(dx<0?-1.6:1.6),hy+dy-l*0.5],[hx2+dx+2.2,hy+dy+3]],C.hair);
-      ell(g,hx2-1.2,hy-5.6,2.4,1,C.hairL);
+      ell(g,hx2-1.2,hy-5.6,2.4,1,C.hairL);for(const [a1,b1] of [[-4,-7],[0,-8.5],[3.5,-7]])lim(g,hx2+a1,hy+b1,hx2+a1*1.1,hy+b1+4,.8,C.hairD);
       if(!back){poly(g,[[hx2-hrx-.4,hy-2.4],[hx2+hrx+.4,hy-2.4],[hx2+hrx,hy-0.6],[hx2+2.4,hy-1.6],[hx2+0.6,hy-0.8],[hx2-1.6,hy-1.6],[hx2-3.4,hy-0.8],[hx2-hrx+.4,hy-0.6]],C.hair);
         if(side)poly(g,[[hx2+0.4,hy+3],[hx2+hrx+1,hy+3],[hx2+4.2,hy+6.8],[hx2-1.6,hy+6.8]],C.cloth);else poly(g,[[hx2-hrx+.2,hy+3],[hx2+hrx-.2,hy+3],[hx2+3.6,hy+6.8],[hx2-3.6,hy+6.8]],C.cloth);
         R(hx2-(side?0:hrx)+.4,hy+4,side?hrx+1:hrx*2-.8,.8,C.clothD)}
@@ -158,6 +160,7 @@ function drawChar(g,cls,dir,anim,f,n){
     else if(rig==='archer'){ell(g,hx-(side?0.8:0),hy-3,hrx+0.6,hry-2,C.hair);if(!back)poly(g,[[hx-hrx,hy-2.4],[hx+hrx,hy-2.4],[hx+hrx-1,hy+0.4],[hx+3,hy-1.2],[hx+1,hy-0.6],[hx-2,hy-1.2],[hx-hrx+1,hy+0.4]],C.hair);R(hx-hrx-.4,hy-3.6,hrx*2+.8,1.8,C.trim);if(back)ell(g,hx,hy,hrx+0.6,hry+0.4,C.hair);lim(g,hx+hrx-1,hy-5,hx+hrx+3,hy-9,1.6,'#e04a56')}
     else{/* mage long hair + circlet */ell(g,hx-(side?1:0),hy-3.6,hrx+0.8,3.6,C.hair);if(!back){poly(g,[[hx-hrx-.6,hy-1.8],[hx+hrx+.6,hy-1.8],[hx+hrx+.2,hy+2.6],[hx+hrx-1,hy-0.8],[hx+3.2,hy-1.2],[hx+1.4,hy+0.2],[hx,hy-1.2],[hx-1.4,hy+0.2],[hx-3.2,hy-1.2],[hx-hrx+1,hy-0.8],[hx-hrx-.2,hy+2.6]],C.hair)}
       R(hx-hrx-.4,hy-4.4,hrx*2+.8,1.4,C.trim);if(!back)ell(g,hx+(side?2.4:0),hy-3.7,1.3,1.3,'#ff7ab0');ell(g,hx-1.6,hy-6,2,1,C.hairL)}
+    if(!back&&!C.hooded){const bc=C.hairD||C.hair;if(side){R(hx+2.6,hy-2,3,.8,bc);R(hx+5.4,hy+0.8,1,1.4,C.skinD)}else{R(hx-4,hy-2,3,.8,bc);R(hx+1,hy-2,3,.8,bc);R(hx-.5,hy+1.8,1,1.4,C.skinD)}}
     if((C.vamp||C.rogue)&&!back){if(side){R(hx+3,hy-0.2,2,1.8,eyeC);R(hx+3.6,hy-0.2,.8,.7,'#ffd0d0')}else{R(hx-3.6,hy-0.2,2.4,1.8,eyeC);R(hx+1.4,hy-0.2,2.4,1.8,eyeC);R(hx-3.2,hy-0.2,.8,.7,'#ffd0d0');R(hx+1.8,hy-0.2,.8,.7,'#ffd0d0')}}
   };
   const shield=()=>{if(rig==='sword'&&!C.smith&&!C.vamp&&!back){ell(g,lh[0]+(side?3:1.5),lh[1]+1,5.5,7.4,'#2a4aa8');ell(g,lh[0]+(side?3:1.5),lh[1]+1,4.2,6.1,'#4a7ae0');lim(g,lh[0]+(side?3:1.5),lh[1]-3.5,lh[0]+(side?3:1.5),lh[1]+5.5,1.8,C.trim);lim(g,lh[0]-1+(side?1.5:0),lh[1]+1,lh[0]+4+(side?1.5:0),lh[1]+1,1.8,C.trim)}};
@@ -172,7 +175,7 @@ function drawChar(g,cls,dir,anim,f,n){
 function pixelShade(c){const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data;const A=(x,y)=>x<0||y<0||x>=w||y>=h?0:d[(y*w+x)*4+3];const o=new Uint8ClampedArray(d);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(!d[i+3])continue;let k=1.04-0.16*(y/h);
     if(!A(x,y-1)||!A(x-1,y))k*=1.3;else if(!A(x,y+1)||!A(x+1,y))k*=0.68;
-    else{const l=(xx,yy)=>{const j=(yy*w+xx)*4;return d[j]*.3+d[j+1]*.59+d[j+2]*.11};const me=l(x,y);if(l(x-1,y)-me>26||l(x,y-1)-me>26)k*=0.8;else if(me-l(x-1,y)>26||me-l(x,y-1)>26)k*=1.14}
+    else{const l=(xx,yy)=>{const j=(yy*w+xx)*4;return d[j]*.3+d[j+1]*.59+d[j+2]*.11};const me=l(x,y);if(l(x-1,y)-me>26||l(x,y-1)-me>26)k*=((x+y)&1)?0.7:0.9;else if(me-l(x-1,y)>26||me-l(x,y-1)>26)k*=((x+y)&1)?1.22:1.06}
     o[i]=Math.min(255,d[i]*k);o[i+1]=Math.min(255,d[i+1]*k);o[i+2]=Math.min(255,d[i+2]*k)}
   im.data.set(o);g.putImageData(im,0,0)}
 function rect(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
